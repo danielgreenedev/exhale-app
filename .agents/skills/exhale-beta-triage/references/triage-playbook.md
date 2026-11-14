@@ -20,7 +20,7 @@ Use `docs/TODO.md` for accepted work. Phrase tasks as small outcomes, not broad 
 
 Use `docs/OPEN_QUESTIONS.md` for validation prompts, owner decisions, and uncertain tradeoffs.
 
-Use `docs/HANDOFF.md` only for current branch state, recent decisions, verification status, or warnings the next Codex session must see.
+Use `docs/HANDOFF.md` only for current branch state, recent decisions, verification status, or warnings the next agent session (Codex or Claude Code) must see.
 
 ## Exhale-Specific Filters
 

@@ -1,6 +1,6 @@
 ---
 name: exhale-ship
-description: Guarded Exhale shipping workflow for Codex. Use when asked to run or improve the Exhale agent factory, /ship pipeline, production deployment preparation, precommit/prepush/production release readiness, baseline Impeccable cleanup, code review gate, design review gate, documentation harmonization, commit analysis, cleanup, commit, push, deployment checks, or pre-release validation for this repo.
+description: Guarded Exhale shipping workflow for Codex and Claude Code. Use when asked to run or improve the Exhale agent factory, /ship pipeline, production deployment preparation, precommit/prepush/production release readiness, baseline Impeccable cleanup, code review gate, design review gate, documentation harmonization, commit analysis, cleanup, commit, push, deployment checks, or pre-release validation for this repo.
 ---
 
 # Exhale Ship
@@ -9,7 +9,7 @@ description: Guarded Exhale shipping workflow for Codex. Use when asked to run o
 
 Run Exhale changes through a guarded, repo-aware shipping workflow. Treat this skill as the release conductor: it routes to focused review gates, applies only low-risk automatic cleanup, runs verification, prepares commits, and pushes only when explicitly authorized.
 
-Keep the workflow useful in one Codex session, and use subagents only when the user explicitly asks for parallel agent work.
+Keep the workflow useful in one agent session (Codex or Claude Code), and use subagents only when the user explicitly asks for parallel agent work.
 
 ## Source Of Truth
 

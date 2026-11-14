@@ -11,6 +11,7 @@
     "start": "next start",
     "lint": "eslint .",
     "audit:impeccable": "node scripts/impeccable-audit.mjs",
+    "skills:link": "node scripts/link-claude-skills.mjs",
     "test": "jest",
     "test:watch": "jest --watch"
   },

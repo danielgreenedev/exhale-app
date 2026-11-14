@@ -6,7 +6,7 @@ Use this gate only when UI, CSS, Tailwind config, visible copy, motion, accessib
 
 - Read `DESIGN.md` before making visual judgments.
 - Inspect the changed UI/CSS diffs.
-- If the app can run locally, use the available Codex Browser or Playwright tooling for rendered inspection.
+- If the app can run locally, use the available browser tooling (Codex Browser, Claude in Chrome, or Playwright) for rendered inspection.
 - Prefer the repo's existing `npm.cmd run audit:impeccable` script when a broader UI audit is useful.
 
 ## Checks

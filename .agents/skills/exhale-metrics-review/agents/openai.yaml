@@ -1,0 +1,4 @@
+interface:
+  display_name: "Exhale Metrics Review"
+  short_description: "Data-backed Exhale stage-gate review"
+  default_prompt: "Use $exhale-metrics-review to re-run the Exhale gate review from Supabase and Vercel data and update the roadmap."

@@ -144,6 +144,12 @@ Do not remove these without replacement:
 - Assuming the user knows what "breathwork" or "breath cycles" means
 - Complexity that would cause a non-self-care-app user to close the tab
 
+## Agent Tooling
+
+- Project skills live in `.agents/skills/`, shared with Codex: `exhale-ship`, `exhale-sync-audit`, `exhale-device-qa`, `exhale-accessibility-lab`, `exhale-beta-triage`, `exhale-metrics-review`, and the vendored `impeccable`. Claude Code reads them through per-machine links in `.claude/skills/` (gitignored). Run `npm run skills:link` once on each machine, and again after adding a skill.
+- `.mcp.json` defines a read-only Supabase MCP server scoped to the Exhale project (database and docs tools only). Each machine approves it and signs in once through `/mcp`. Use it for read-only queries such as `supabase/queries/stage0-gate-review.sql`. Never use it to change data or settings.
+- Pushing to `master` deploys production through Vercel. The committed `.claude/settings.json` makes `git push` (and PowerShell `Remove-Item`) always ask for confirmation, even where user-level settings allow them.
+
 ## Design Context
 
 Full design system documentation lives in two files at the project root. Read these before any visual work:
