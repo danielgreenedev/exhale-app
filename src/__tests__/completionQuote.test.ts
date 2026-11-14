@@ -1,6 +1,6 @@
 const mockEq = jest.fn();
 const mockSelect = jest.fn(() => ({ eq: mockEq }));
-const mockFrom = jest.fn(() => ({ select: mockSelect }));
+const mockFrom = jest.fn((_table: string) => ({ select: mockSelect }));
 
 jest.mock('@/lib/supabase', () => ({
   supabase: {

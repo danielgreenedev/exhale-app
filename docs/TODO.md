@@ -1,6 +1,15 @@
 # Exhale To-Do List
 
-Last updated: July 11, 2026 (account surface, Apple sign-in validation, and premium-option framing)
+Last updated: November 14, 2026 (maintenance release and roadmap status review)
+
+## Completed Maintenance Release (2026-11-14)
+
+- Upgraded Next.js and `eslint-config-next` from 16.2.6 to 16.4.6 to clear the Next.js security advisories, including the critical one. Ran `npm audit fix` without `--force`; production dependencies now report 0 advisories. The remaining advisories are in dev-only tooling (jest/eslint transitive `brace-expansion` and similar) and need breaking upgrades.
+- Pinned `engines.node` to `24.x` so Vercel builds on Node 24 LTS (Vercel deprecated Node 20 on 2026-10-01), and moved `@types/node` to 24. Local `npm install` on newer Node versions prints a harmless EBADENGINE warning.
+- Refreshed `caniuse-lite` browser data.
+- Fixed the `completionQuote.test.ts` mock typing so `tsc --noEmit` passes again.
+- Verified with `git diff --check`, lint, `tsc --noEmit`, `jest --runInBand` (122/122), `next build`, and a local `next start` smoke test of every route.
+- Still open: renew the Apple Sign In client secret before about early January 2027. See `docs/ROADMAP.md`, "Where We Are".
 
 ## Completed Account And Sign-In Follow-Up
 
