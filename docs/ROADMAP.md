@@ -8,13 +8,11 @@ Project goal: a free tool that helps people learn paced breathing as an anxiety 
 
 ## Where We Are (2026-11-14)
 
-- **Stage:** still Stage 0 (Validate). The gate has not been formally reviewed. Some Stage 1 polish and both promoted priorities (rhythms, provider sign-in) have shipped alongside it.
-- **Activity:** the last commit was `a2d0bea` on 2026-07-11 (signed-in Account page). The last recorded tester note in `docs/USER_FEEDBACK.md` is dated 2026-06-21. Production at https://exhale.guide is up and serving the 2026-07-11 build.
-- **Tester count vs. gate:** 22 tester IDs are logged (T-2026-05-18-01 through T-2026-06-21-22), so the "roughly ten testers" count is met. Still unverified: whether most of them are target-audience users (many are family, clinicians, or developers), and whether any return use exists. Return rate has not been read from Supabase `app_events` or Vercel Analytics, which has been installed since 2026-06-23.
-- **Next gate action:** run the Stage 0 gate review now instead of collecting more feedback open-endedly. Pull completion rate, return rate, and drop-off by rhythm from `app_events`, plus visit and return trends from Vercel Analytics. Tag each logged tester as target-audience or not. Record a go/no-go for Stage 1 in this file.
-- **Maintenance before new feature work:** (1) Done 2026-11-14 in a local commit, live after the next push to `master`: Next.js upgraded from 16.2.6 to 16.4.6, `npm audit fix` applied (0 advisories in production dependencies), Node pinned to 24.x, and a test type error fixed. (2) Still open: put the Apple Sign In client-secret renewal on the calendar. Apple secrets expire after at most six months, so it is due by about early January 2027.
+- **Stage:** still Stage 0 (Validate). The gate was reviewed on 2026-11-14 (see "Stage 0 Gate Review" below). The criteria are met on paper, but the review found two bigger problems: most sessions are not finished, and new-user growth has stalled. Some Stage 1 polish and both promoted priorities (rhythms, provider sign-in) shipped alongside Stage 0.
+- **Activity:** the 2026-07-11 Account page was the last feature commit. A maintenance release (Next.js security upgrade, Node 24) shipped on 2026-11-14. The last recorded tester note in `docs/USER_FEEDBACK.md` is dated 2026-06-21. The last session event outside the owner's signed-in account was on 2026-10-06.
+- **Maintenance before new feature work:** (1) Done and deployed 2026-11-14: Next.js upgraded from 16.2.6 to 16.4.6, `npm audit fix` applied (0 advisories in production dependencies), Node pinned to 24.x, and a test type error fixed. (2) Still open: put the Apple Sign In client-secret renewal on the calendar. Apple secrets expire after at most six months, so it is due by about early January 2027.
 
-## Stage 0, Validate (in progress, gate review due)
+## Stage 0, Validate (in progress, gate reviewed 2026-11-14)
 
 Confirm the premise: does the right kind of person find this useful?
 
@@ -22,13 +20,43 @@ Confirm the premise: does the right kind of person find this useful?
 - Done: second unrelated tester reported it helpful.
 - Done: 22 tester sessions logged between 2026-05-18 and 2026-06-21, including first-time users, a low-vision older adult, clinicians, a yoga teacher, and developers. The production build was also posted on the project owner's Facebook page.
 - Note: Facebook link-preview scraping still has a 403/parser issue despite verified app-side Open Graph metadata. Facebook Messenger and Google Messages previews remain inconsistent (see `docs/SOCIAL_PREVIEW_TROUBLESHOOTING.md`). Treat this as non-blocking unless Facebook sharing becomes important to beta acquisition.
-- Open: confirm how many logged testers are from the target audience (people who do not normally use self-care apps). If fewer than about half are, recruit target-audience testers specifically before calling the gate.
-- Open: read Supabase `app_events` for completion rate, return rate, and drop-off phase by rhythm. Production visitors get an anonymous Supabase identity, so these events cover most visits, not only signed-in users.
-- Open: read Vercel Analytics (installed 2026-06-23) for visits, returning visitors, and referrers.
+- Open: tag each logged tester as target-audience or not (people who do not normally use self-care apps). The feedback log never recorded this. The labels suggest about 7 of the 22 looked at Exhale through a professional lens (designer, marketer, clinicians, developer, reviewer).
 - Shipped build-quality investment: optional Google, Apple, and email sign-in for history across devices, plus a quiet post-sign-in Account surface for contact preferences, subscription status, and future optional premium extras.
-- Decide if real retention signal exists before investing more engineering.
 
-Gate: roughly ten testers, mostly target-audience, with at least one signal of return use. Count is met; audience mix and return use are unverified.
+Gate: roughly ten testers, mostly target-audience, with at least one signal of return use. Count met; return-use signal met; audience mix still untagged.
+
+### Stage 0 Gate Review (2026-11-14)
+
+Sources: Supabase `app_events` from 2026-05-18 to 2026-11-14, with the owner's signed-in account excluded (query: `supabase/queries/stage0-gate-review.sql`). Vercel Web Analytics from 2026-06-23 to 2026-11-14. The owner's anonymous browsers, and testers who were asked to come back for follow-ups, are still counted, so return and May figures are optimistic.
+
+Usage:
+
+- 86 people (browser identities) started at least one session; 33 finished at least one.
+- 168 fresh session starts led to 51 completions (30%). 59 starts ended with an explicit Exit while breathing and 7 during Settling In. Roughly another 50 ended without completion or Exit (tab closed or left).
+- Completion fell from 35% in May (44 of 127) to 17% from June to October (7 of 41).
+- People who quit do so about a quarter of the way in (median 19–27% of the session, roughly 35–50 seconds into the 3-minute Quick session). Quits are spread across phases rather than clustered on one (Exhale 19, Inhale 14, Hold 14, the since-retired post-exhale rest phase 12).
+- Quick (3 min) accounts for 136 of 168 starts. Since the 2026-06-22 rhythm set: Soft 15 starts and 2 completions, Box 9 and 3, Flow 1 and 0, Relax 0. That is too few to compare rhythms; nearly everyone keeps the default.
+
+Return use:
+
+- 18 people started sessions on 2 or more days, 5 on 3 or more days, and 6 came back 7 or more days after their first session. 17 of the 18 never signed in.
+- 10 people completed 2 or more sessions (8 completed 2–3, 2 completed 4–9). No one completed 10 or more.
+
+Reach:
+
+- New people starting sessions, by month: May 65, June 9, July 5, August 5, September 2, October 0.
+- Vercel counted about 195 home-page visitor-days and about 41 session-page visitor-days since 2026-06-23, so roughly 1 in 5 visitors starts a session. 202 of about 210 visits had no referrer (shared links). Search referrals: 1 Bing, 1 DuckDuckGo, 0 Google. About two-thirds of visits were on mobile and 97% were from the US.
+
+Reading:
+
+- The written gate is met on paper. There are more than ten testers, and there is return use, including 6 people who came back after a week or more.
+- The evidence is thin. The audience mix is unknown, much of the May return activity was probably prompted retests, and unprompted use after the beta push is a handful of people.
+- The bigger findings fall outside the gate's wording. About 7 in 10 sessions are not finished, and most quitters leave within the first minute. New-user growth has stalled since the June beta push, and organic search brings almost nobody.
+
+Decision (owner confirmed 2026-11-14): do not start Stage 1 build work (skins, PWA, monetization) yet. Extend Stage 0 with two focused goals, then re-run the review query:
+
+1. First-session completion. Learn why people quit about 40 seconds in. Watch or debrief 3–5 target-audience first-timers. Look first at the leads already in the feedback log: phase uncertainty (T-2026-05-21-10) and pace feeling too fast (T-2026-05-23-14). Target: at least half of fresh starts completed.
+2. One deliberate target-audience round. Recruit about 10 people who do not use self-care apps (not family, clinicians, or developers), then measure them with the same query two to three weeks later.
 
 ## Promoted Priority, Optional Provider Sign In (Google complete 2026-05-20, expanded 2026-06-29, Apple verified 2026-07-11)
 
@@ -134,7 +162,7 @@ Current state: the signed-in Account page already shows premium placeholders (Ga
 - Theme-pack purchase option; the Stage 1 skin proposal/build work unlocks this. Paid skins can be aesthetic alternatives, not required accessibility fixes.
 - Email marketing readiness for signed-in users, only with explicit opt-in consent. Auth email addresses are not automatically marketing permission. Consent capture exists (`email_update_subscriptions`), but privacy copy, unsubscribe handling, and an email-service decision are still needed before any campaign.
 - B2B or therapist licensing, only if a clear customer surfaces.
-- LLC formation, only when about to take money.
+- LLC formation: Green Phase Software LLC already owns the Vercel team and the Supabase organization (Pro plan). Confirm its readiness to take money before any payment work.
 
 ## Stage 4, Scale
 

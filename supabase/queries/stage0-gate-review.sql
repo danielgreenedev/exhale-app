@@ -1,0 +1,150 @@
+-- Exhale Stage 0 gate review. Read-only: it only SELECTs.
+-- Run it in the Supabase SQL editor (project hlipziitsogzzadkikfp).
+-- It returns ONE cell of JSON. Copy that cell and paste it back to Claude.
+-- Replace OWNER_EMAIL with the owner's sign-in email (add any other test-account emails) before running.
+
+with owner as (
+  select id from auth.users
+  where lower(email) in ('OWNER_EMAIL')
+),
+ev as (
+  select e.user_id,
+         e.event,
+         coalesce(e.properties, '{}'::jsonb) as p,
+         e.created_at,
+         (e.created_at at time zone 'UTC')::date as day,
+         coalesce(u.is_anonymous, true) as anon
+  from public.app_events e
+  left join auth.users u on u.id = e.user_id
+  where e.user_id is not null
+    and e.user_id not in (select id from owner)
+),
+starts as (
+  select * from ev
+  where event = 'session_started'
+    and coalesce(p->>'resumed', 'false') <> 'true'
+),
+completes as (
+  select * from ev where event = 'session_complete'
+),
+exits as (
+  select * from ev where event = 'session_exited'
+),
+user_days as (
+  select user_id,
+         bool_and(anon) as anon,
+         count(distinct day) as active_days,
+         min(day) as first_day,
+         max(day) as last_day
+  from starts
+  group by user_id
+),
+user_completes as (
+  select user_id, count(*) as n
+  from completes
+  group by user_id
+),
+monthly as (
+  select to_char(day, 'YYYY-MM') as m,
+         count(distinct user_id) as users_n,
+         count(*) as starts_n
+  from starts
+  group by 1
+),
+monthly_new as (
+  select to_char(first_day, 'YYYY-MM') as m, count(*) as new_users_n
+  from user_days
+  group by 1
+),
+monthly_completes as (
+  select to_char(day, 'YYYY-MM') as m, count(*) as completes_n
+  from completes
+  group by 1
+),
+rhythm_stats as (
+  -- Current rhythm set (Soft/Box/Flow/Relax) has been stable since 2026-06-22.
+  select coalesce(p->>'rhythm', '(none)') as r,
+         count(*) filter (where event = 'session_started'
+                            and coalesce(p->>'resumed', 'false') <> 'true') as starts_n,
+         count(*) filter (where event = 'session_complete') as completes_n,
+         count(*) filter (where event = 'session_exited'
+                            and coalesce(p->>'phase', '') <> 'settle') as breathing_exits_n,
+         count(distinct user_id) filter (where event = 'session_started') as users_n
+  from ev
+  where created_at >= '2026-06-22'
+  group by 1
+),
+length_stats as (
+  select coalesce(p->>'length', '(none)') as l,
+         count(*) filter (where event = 'session_started'
+                            and coalesce(p->>'resumed', 'false') <> 'true') as starts_n,
+         count(*) filter (where event = 'session_complete') as completes_n
+  from ev
+  where event in ('session_started', 'session_complete')
+  group by 1
+),
+exit_phase as (
+  select coalesce(p->>'phase', '(none)') as phase,
+         count(*) as exit_n,
+         round(percentile_cont(0.5) within group (
+           order by (p->>'elapsed')::numeric / nullif((p->>'duration')::numeric, 0)
+         )::numeric, 2) as median_fraction_done
+  from exits
+  group by 1
+)
+select jsonb_pretty(jsonb_build_object(
+  'window', jsonb_build_object(
+    'first_event', (select min(created_at) from ev),
+    'last_event', (select max(created_at) from ev),
+    'owner_accounts_excluded', (select count(*) from owner)
+  ),
+  'overall', jsonb_build_object(
+    'users_any_event', (select count(distinct user_id) from ev),
+    'users_started', (select count(*) from user_days),
+    'users_completed', (select count(*) from user_completes),
+    'fresh_starts', (select count(*) from starts),
+    'resumed_starts', (select count(*) from ev
+                       where event = 'session_started' and p->>'resumed' = 'true'),
+    'completes', (select count(*) from completes),
+    'exits_during_settle', (select count(*) from exits where p->>'phase' = 'settle'),
+    'exits_during_breathing', (select count(*) from exits
+                               where coalesce(p->>'phase', '') <> 'settle')
+  ),
+  'return_use', jsonb_build_object(
+    'users_active_2plus_days', (select count(*) from user_days where active_days >= 2),
+    'users_active_3plus_days', (select count(*) from user_days where active_days >= 3),
+    'users_back_after_7plus_days', (select count(*) from user_days
+                                    where last_day - first_day >= 7),
+    'anonymous_users_active_2plus_days', (select count(*) from user_days
+                                          where active_days >= 2 and anon),
+    'signed_in_users_who_started', (select count(*) from user_days where not anon),
+    'users_by_completed_sessions', (select jsonb_build_object(
+        '1', count(*) filter (where n = 1),
+        '2-3', count(*) filter (where n between 2 and 3),
+        '4-9', count(*) filter (where n between 4 and 9),
+        '10+', count(*) filter (where n >= 10))
+      from user_completes)
+  ),
+  'by_month', (select jsonb_object_agg(m.m, jsonb_build_object(
+        'users', m.users_n,
+        'new_users', coalesce(n.new_users_n, 0),
+        'fresh_starts', m.starts_n,
+        'completes', coalesce(c.completes_n, 0)))
+      from monthly m
+      left join monthly_new n on n.m = m.m
+      left join monthly_completes c on c.m = m.m),
+  'by_rhythm_since_2026_06_22', (select jsonb_object_agg(r, jsonb_build_object(
+        'starts', starts_n,
+        'completes', completes_n,
+        'breathing_exits', breathing_exits_n,
+        'users', users_n))
+      from rhythm_stats),
+  'by_length', (select jsonb_object_agg(l, jsonb_build_object(
+        'starts', starts_n,
+        'completes', completes_n))
+      from length_stats),
+  'exits_by_phase', (select jsonb_object_agg(phase, jsonb_build_object(
+        'exits', exit_n,
+        'median_fraction_done', median_fraction_done))
+      from exit_phase)
+)) as stage0_gate_review;
