@@ -476,7 +476,12 @@ These can wait until after Stage 0 feedback signal is in.
 
 Use `/impeccable colorize`, `/impeccable delight`, or `/impeccable overdrive` only for scoped skin proposals, not the default Still Water app. The default app should stay restrained.
 
-6o. Resolved 2026-06-29: app-side auth/sync provider expansion is implemented for Google, Apple, and email sign-in. Remaining work is deployment validation: apply migration `005-email-update-subscriptions.sql`, configure the Apple provider in Supabase/Apple Developer, verify email magic-link templates, and smoke-test provider returns on preview/production.
+6o. Resolved 2026-06-29: app-side auth/sync provider expansion is implemented for Google, Apple, and email sign-in. Deployment status:
+
+- Apple provider: configured and smoke-tested in production on 2026-07-11.
+- Migration `005-email-update-subscriptions.sql`: verified in production on 2026-11-15. The table, RLS, and its three policies match the migration, and signed-in users can write to it. It holds 0 rows, so no opt-in has been recorded yet.
+- Still open: verify the email magic-link templates and redirect URLs, and smoke-test Google and email sign-in in production with Email Updates checked and unchecked. A checked run should create the first consent row.
+- Before any email is sent (item 17), tighten the consent policies. Insert and update should require a non-anonymous user and an email that matches the signed-in account. Today they check only that the row is the user's own.
 
 7. Later, after feedback intake: design a skin system and build the first skin toggle alongside the current "Still Water" aesthetic. Garden is the first candidate direction: sage and moss greens on a soft warm white, organic shapes, sun-through-leaves dappled quality, gentle floral accents. Add a proposal pass for at least two alternative full-app skin/UI overhaul directions before implementation, with `/impeccable shape` run for each candidate. Both free and paid skins must remain disciplined under the design rules: one accent per skin, weight ceiling, no italics, no decorative shadows, strong contrast, and no extra friction before Begin. Secondary-user feedback asked about changing colors; evaluate that through curated skins before considering freeform color controls.
 
