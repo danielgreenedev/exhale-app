@@ -53,7 +53,7 @@ The critique risk has shifted from broad product confusion to accessibility, wai
 
 ### [P1] Low-vision readability needs a product-level answer
 
-Why it matters: A real 97-year-old tester could not read the instruction words on the phone graphics. The current active HUD is visibly improved, but the critical sentence still sits across a glowing moving orb, the timer sits inside the graphic, and supporting text in setup/footer areas falls to 10-12px. This is not safely solved until the same class of user can read it.
+Why it matters: A real older low-vision tester could not read the instruction words on the phone graphics. The current active HUD is visibly improved, but the critical sentence still sits across a glowing moving orb, the timer sits inside the graphic, and supporting text in setup/footer areas falls to 10-12px. This is not safely solved until the same class of user can read it.
 
 Fix: Treat this as an accessibility mode or default-strengthening project, not a one-off font bump. Increase minimum instruction text size/contrast, consider moving sentence-level instructions off the orb, and add a Large Text or High Contrast visual option that can be reached without completing a session first.
 

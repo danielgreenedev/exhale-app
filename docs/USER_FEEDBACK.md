@@ -1,6 +1,6 @@
 # Exhale User Feedback
 
-Last updated: June 22, 2026 (Soft default and Warm default prompt alignment)
+Last updated: November 14, 2026 (audience tags and target-audience Round 1 plan)
 
 ## Purpose
 
@@ -9,6 +9,106 @@ Use this document to capture user critique, usability notes, and product observa
 ## Current Test Surface
 
 Use `https://exhale.guide` for the current beta round. Use a Vercel preview only when a future test needs changes that should not be visible on production yet.
+
+## Audience Tags
+
+Tagged by the owner on 2026-11-14 for the Stage 0 gate ("mostly target-audience"). Target audience means people who do not normally use meditation, breathing, or mindfulness apps.
+
+- **Target:** the owner confirmed they do not normally use self-care apps.
+- **Not confirmed:** they do use them, or the owner is not sure. The tagging did not separate the two.
+- **Professional lens:** reviewed Exhale as a designer, marketer, clinician, developer, or advocate. Not counted toward the gate, whatever their app habits.
+
+| Tester | Short label | Audience |
+|--------|-------------|----------|
+| T-2026-05-18-01 (T-2026-05-19-01 is the same person's follow-up) | Production iPhone beta | Not confirmed |
+| T-2026-05-19-02 | Casual user, finished 5 minutes | Target |
+| T-2026-05-19-03 | Did not like Rest | Target |
+| T-2026-05-19-04 | Prefers slower, deeper breathing | Not confirmed |
+| T-2026-05-19-05 | Could not follow without gasping | Target |
+| T-2026-05-19-06 | Facebook reply, Hold was hardest | Not confirmed |
+| T-2026-05-19-07 | Facebook reply, Rest awkward, teen liked layout | Target |
+| T-2026-05-19-08 | Graphic designer | Professional lens |
+| T-2026-05-20-09 | Marketing/UX | Professional lens |
+| T-2026-05-21-10 | First-timer who stopped, unsure what came next | Target |
+| T-2026-05-21-11 | First-timer who asked for a voice | Target |
+| T-2026-05-21-12 | First-timer, audio quiet, Relax unexpected | Not confirmed |
+| T-2026-05-22-13 | Retired ICU nurse and childbirth educator | Professional lens |
+| T-2026-05-23-14 | Android, tested five browsers | Not confirmed |
+| T-2026-05-23-15 to -17 | Three family testers, liked voice idea | Mixed: some use self-care apps, not tagged one by one |
+| T-2026-05-23-18 | Pediatrician | Professional lens |
+| T-2026-05-25-19 | AI software developer | Professional lens |
+| T-2026-06-08-20 | Older low-vision phone tester | Target |
+| T-2026-06-21-21 | Clinician and yoga teacher | Professional lens |
+| T-2026-06-21-22 | Software and mental-health-advocacy reviewer | Professional lens |
+
+Totals: 7 Target, plus one or two of the three-person family group; 5 Not confirmed; 7 Professional lens. About a third of the 22 are confirmed target audience, so the gate's "mostly target-audience" is not met.
+
+What the tags show: the confirmed target-audience notes include the three most serious failures in the log, which were stopping because the next phase was unclear (T-2026-05-21-10), gasping (T-2026-05-19-05), and being unable to read the words (T-2026-06-08-20). The professional-lens notes drove most design and rhythm-safety changes.
+
+Tag every new tester at intake (see the template below).
+
+## Target-Audience Round 1 (planned 2026-11)
+
+Purpose: the two Stage 0 goals in `docs/ROADMAP.md`. Goal 1 is to learn why first sessions stop about 40 seconds in. Goal 2 is to measure first-session completion and unprompted return with people who match the target audience.
+
+### Who
+
+- About 10 people who do not normally use meditation, breathing, or mindfulness apps. Coworkers, neighbors, friends of friends, and people from hobbies or groups are good sources.
+- Not family, clinicians, yoga or breathwork teachers, designers, or developers. Their feedback is still welcome but does not count toward the round.
+- Screening question before sending the link: "Do you use any apps for meditation, breathing, or relaxing?" Anyone who says yes still gets the link but is logged with Target audience: No.
+
+### Part A: Watched First Sessions (3–5 people, before the round starts)
+
+Sit beside them, or video call with screen sharing, while they open Exhale for the first time on their own phone.
+
+1. Say only: "This is a 3-minute breathing thing I made. Try it however you like. I'm just going to watch and won't help. If something is confusing, that's mine to fix, not yours."
+2. While they use it, stay quiet. Note the time and what is happening when they hesitate, frown, look away, ask a question, or stop. If they ask what to do, reply "What do you think it wants?"
+3. Afterwards ask:
+   - "Was there a moment you weren't sure what to do?"
+   - "What were you thinking when you [hesitated / stopped]?"
+   - "Would you ever open something like this when you're stressed? When?"
+4. Log each person with the intake template. Fix anything that clearly breaks the first minute before Part B goes out.
+
+Watched sessions are not part of the measured cohort. Being watched pushes people to finish, and the query's `cohort_start` excludes them automatically because their first event comes before the round's start date.
+
+### Part B: The Measured Round (the rest, about 6–8 people)
+
+Send the invitation below on the same day or within a few days. Record the day the first invitation goes out as the round's `cohort_start`.
+
+Invitation (send by text message or email, not Facebook or Messenger, so the link opens in their normal browser):
+
+```text
+Could I ask a small favor? I made a free breathing tool for stressful moments, and I'm looking for people who don't usually use apps like that.
+
+Would you try it once on your phone? It takes about 3 minutes, and there's no sign-up:
+https://exhale.guide
+
+Just press Begin and follow the circle. If it gets boring or confusing and you stop, that's useful to know too.
+
+When you're done, reply with two things: did you make it to the end, and was anything confusing?
+```
+
+Do not remind anyone to come back during the measurement window. Return use only counts if nobody asked for it.
+
+Follow-up after the measurement window (two to three weeks later):
+
+```text
+Thanks again for trying Exhale. One last quick question: have you opened it again since that first time? Either answer helps.
+```
+
+### Measuring
+
+- Two to three weeks after `cohort_start`, run `supabase/queries/stage0-gate-review.sql` with `cohort_start` set to that date. Use the `exhale-metrics-review` skill.
+- Success means at least half of the cohort finishes their first session (`first_session.completed` against `first_session.users`), and at least one person returns on another day without being asked.
+- Baseline from 2026-11-14: 23 of 86 people (27%) finished their first session overall, and 3 of 21 (14%) among people first seen since June.
+- Organic new users are near zero (2 in September, 0 in October), so new identities after `cohort_start` are almost all recruits.
+- During the round, the owner should not try production from a new browser or device. Use localhost or the signed-in account instead, or that browser counts as a recruit.
+- One person on two browsers counts twice. Facebook and Messenger open their own in-app browser, which is another reason to send the link by text or email.
+
+### Tracking
+
+- Keep names, the ID mapping, and who has been sent what outside git (Privacy Rules below).
+- New tester IDs continue the sequence. The next one is T-YYYY-MM-DD-23.
 
 ## 2026-06-21, T-2026-06-21-22, Professional And Advocacy Reviewer, Generic/Derivative Design Signal
 
@@ -304,6 +404,8 @@ Use these when a tester is willing to do functionality testing after at least on
 
 - Tester ID:
 - Follow-up OK: Yes / No / Unknown
+- Target audience: Yes / No / Not sure (do they normally use meditation, breathing, or mindfulness apps?)
+- Recruited through: Round 1 watched / Round 1 invitation / Family / Facebook post / Other
 - Date:
 - Environment: Local / Preview / Production
 - Device:
@@ -347,7 +449,7 @@ Use these when a tester is willing to do functionality testing after at least on
 
 - Tester ID: T-2026-06-08-20
 - Follow-up OK: Unknown
-- Source: Older family tester, age 97, with declining vision and glasses
+- Source: Older tester with declining vision who wears glasses
 - Date: 2026-06-08
 - Environment: Production
 - Device: Phone
@@ -413,7 +515,7 @@ Use these when a tester is willing to do functionality testing after at least on
 
 #### Session
 
-- Tester ID: T-2026-05-23-14 (Ryan, returning tester; original entry 2026-05-23)
+- Tester ID: T-2026-05-23-14 (returning tester; original entry 2026-05-23)
 - Follow-up OK: Yes (provided this follow-up unprompted)
 - Source: Same Android tester who first reported on 2026-05-23
 - Date: 2026-05-27
@@ -541,7 +643,7 @@ Use these when a tester is willing to do functionality testing after at least on
 
 - Tester ID: T-2026-05-23-18
 - Follow-up OK: Yes
-- Source: Project owner's sister, pediatrician in Cleveland
+- Source: Pediatrician
 - Date: 2026-05-23
 - Environment: Production assumed
 - Device: Unknown
@@ -574,7 +676,7 @@ Use these when a tester is willing to do functionality testing after at least on
 #### Emotional Tone
 
 - Calm / Clear / Rushed / Confusing / Overstimulating / Other: Positive overall, disrupted by Relax and hard-to-read HUD text
-- Notes: This is a useful corrective to over-weighting Ryan's transition-crossfade suggestion. Smoother transitions may still help, but they are not the primary barrier for every clinical-signal tester.
+- Notes: This is a useful corrective to over-weighting T-2026-05-23-14's transition-crossfade suggestion. Smoother transitions may still help, but they are not the primary barrier for every clinical-signal tester.
 
 #### Correlation To Existing Feedback
 
@@ -585,7 +687,7 @@ Use these when a tester is willing to do functionality testing after at least on
 #### Actionable Recommendations
 
 1. Promote in-session text readability over the active circle to a near-term visual/accessibility task. Explore placement, shadow/backdrop, color pairing, and contrast, not just brighter text.
-2. Do not globally extend time between phases based on Ryan's feedback; Sara could follow the transitions. If a crossfade is implemented, keep it visual-only and do not add extra rhythm time.
+2. Do not globally extend time between phases based on T-2026-05-23-14's feedback; T-2026-05-23-18 could follow the transitions. If a crossfade is implemented, keep it visual-only and do not add extra rhythm time.
 3. Treat Relax as the highest-priority rhythm/semantics problem. Test whether a shorter post-exhale pause, a no-pause Flow, or clearer "breathe normally" framing works better before changing all durations.
 4. Ask this tester to try Flow if willing, with the specific question of whether the shorter pause still interrupts her.
 
@@ -709,7 +811,7 @@ Use these when a tester is willing to do functionality testing after at least on
 
 - Tester ID: T-2026-05-22-13
 - Follow-up OK: Yes
-- Source: Project owner's mother, retired ICU nurse and childbirth educator
+- Source: Retired ICU nurse and childbirth educator
 - Date: 2026-05-22
 - Environment: Production assumed
 - Device: Samsung S24
@@ -1097,7 +1199,7 @@ This confirms the same tester's signal: their preferred Flow shape is inhale/exh
 - Follow-up OK: Unknown
 - Source: Project owner's graphic designer friend; in-session screenshot annotated and shared
 - Signal class: **Professional design eye, not target-audience tester.** Weight this differently in synthesis — it answers design-coherence questions, not "will this user return" or "does the rhythm fit me."
-- Screenshot reference: `C:\Users\User\OneDrive\Documents\Exhale files\middle_line.jpg`. Yellow circle marks the three concentric rings around the orb; arrow points to the innermost ring as the noise element.
+- Screenshot reference: annotated screenshot, kept privately outside git. Yellow circle marks the three concentric rings around the orb; arrow points to the innermost ring as the noise element.
 
 #### Friction
 

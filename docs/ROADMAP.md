@@ -1,6 +1,6 @@
 # Exhale Roadmap
 
-Last updated: November 14, 2026 (status review after the July–November pause)
+Last updated: November 14, 2026 (status review after the July–November pause, tester audience tags, Round 1 plan)
 
 Exhale is organized around learning gates, not feature batches. Each stage carries one question: do we have enough signal to invest in the next stage? Engineering effort follows validation.
 
@@ -8,7 +8,7 @@ Project goal: a free tool that helps people learn paced breathing as an anxiety 
 
 ## Where We Are (2026-11-14)
 
-- **Stage:** still Stage 0 (Validate). The gate was reviewed on 2026-11-14 (see "Stage 0 Gate Review" below). The criteria are met on paper, but the review found two bigger problems: most sessions are not finished, and new-user growth has stalled. Some Stage 1 polish and both promoted priorities (rhythms, provider sign-in) shipped alongside Stage 0.
+- **Stage:** still Stage 0 (Validate). The gate was reviewed on 2026-11-14 (see "Stage 0 Gate Review" below). The tester-count and return-use criteria are met on paper. The audience mix is not: only about a third of the testers are confirmed target audience. The review also found two bigger problems: most sessions are not finished, and new-user growth has stalled. Next: target-audience Round 1 (plan under "Target-Audience Round 1" in `docs/USER_FEEDBACK.md`). Some Stage 1 polish and both promoted priorities (rhythms, provider sign-in) shipped alongside Stage 0.
 - **Activity:** the 2026-07-11 Account page was the last feature commit. A maintenance release (Next.js security upgrade, Node 24) shipped on 2026-11-14. The last recorded tester note in `docs/USER_FEEDBACK.md` is dated 2026-06-21. The last session event outside the owner's signed-in account was on 2026-10-06.
 - **Maintenance before new feature work:** (1) Done and deployed 2026-11-14: Next.js upgraded from 16.2.6 to 16.4.6, `npm audit fix` applied (0 advisories in production dependencies), Node pinned to 24.x, and a test type error fixed. (2) Still open: put the Apple Sign In client-secret renewal on the calendar. Apple secrets expire after at most six months, so it is due by about early January 2027.
 
@@ -20,10 +20,10 @@ Confirm the premise: does the right kind of person find this useful?
 - Done: second unrelated tester reported it helpful.
 - Done: 22 tester sessions logged between 2026-05-18 and 2026-06-21, including first-time users, a low-vision older adult, clinicians, a yoga teacher, and developers. The production build was also posted on the project owner's Facebook page.
 - Note: Facebook link-preview scraping still has a 403/parser issue despite verified app-side Open Graph metadata. Facebook Messenger and Google Messages previews remain inconsistent (see `docs/SOCIAL_PREVIEW_TROUBLESHOOTING.md`). Treat this as non-blocking unless Facebook sharing becomes important to beta acquisition.
-- Open: tag each logged tester as target-audience or not (people who do not normally use self-care apps). The feedback log never recorded this. The labels suggest about 7 of the 22 looked at Exhale through a professional lens (designer, marketer, clinicians, developer, reviewer).
+- Done (2026-11-14): the owner tagged all 22 logged testers (table under "Audience Tags" in `docs/USER_FEEDBACK.md`). 7 are confirmed target audience, plus one or two of a three-person family group. 7 looked at Exhale through a professional lens (designer, marketer, clinicians, developer, reviewer), and 5 are not confirmed.
 - Shipped build-quality investment: optional Google, Apple, and email sign-in for history across devices, plus a quiet post-sign-in Account surface for contact preferences, subscription status, and future optional premium extras.
 
-Gate: roughly ten testers, mostly target-audience, with at least one signal of return use. Count met; return-use signal met; audience mix still untagged.
+Gate: roughly ten testers, mostly target-audience, with at least one signal of return use. Count met. Audience mix not met: about a third of the 22 are confirmed target audience. Return use is met overall, but anonymous data cannot tie it to target-audience testers.
 
 ### Stage 0 Gate Review (2026-11-14)
 
@@ -53,10 +53,15 @@ Reading:
 - The evidence is thin. The audience mix is unknown, much of the May return activity was probably prompted retests, and unprompted use after the beta push is a handful of people.
 - The bigger findings fall outside the gate's wording. About 7 in 10 sessions are not finished, and most quitters leave within the first minute. New-user growth has stalled since the June beta push, and organic search brings almost nobody.
 
+Added after the review (2026-11-14):
+
+- Audience tags: about a third of the 22 testers are confirmed target audience, so the "mostly target-audience" clause is not met. The confirmed target-audience notes include the log's three most serious failures: stopping because the next phase was unclear, gasping, and unreadable words.
+- First-session completion, now measured directly by the query's `first_session` block: 23 of 86 people (27%) finished their first session, and 3 of the 21 people first seen since June (14%).
+
 Decision (owner confirmed 2026-11-14): do not start Stage 1 build work (skins, PWA, monetization) yet. Extend Stage 0 with two focused goals, then re-run the review query:
 
-1. First-session completion. Learn why people quit about 40 seconds in. Watch or debrief 3–5 target-audience first-timers. Look first at the leads already in the feedback log: phase uncertainty (T-2026-05-21-10) and pace feeling too fast (T-2026-05-23-14). Target: at least half of fresh starts completed.
-2. One deliberate target-audience round. Recruit about 10 people who do not use self-care apps (not family, clinicians, or developers), then measure them with the same query two to three weeks later.
+1. First-session completion. Learn why people quit about 40 seconds in. Watch or debrief 3–5 target-audience first-timers. Look first at the leads already in the feedback log: phase uncertainty (T-2026-05-21-10) and pace feeling too fast (T-2026-05-23-14). Target: at least half of fresh starts completed. Report the query's `first_session` figure alongside it (baseline 27%).
+2. One deliberate target-audience round. Recruit about 10 people who do not use self-care apps (not family, clinicians, or developers), then measure them with the same query two to three weeks later. The plan, screening question and messages are under "Target-Audience Round 1" in `docs/USER_FEEDBACK.md`. Watch 3–5 people first (goal 1), fix anything that breaks the first minute, then send the invitation to the rest. Set the query's `cohort_start` to the day the invitations go out.
 
 ## Promoted Priority, Optional Provider Sign In (Google complete 2026-05-20, expanded 2026-06-29, Apple verified 2026-07-11)
 

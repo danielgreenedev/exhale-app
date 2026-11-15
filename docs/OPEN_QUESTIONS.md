@@ -369,7 +369,7 @@ Context: Session Setup started as a way to avoid hiding necessary fit controls f
 
 Current answer: Answered and implemented on 2026-05-23. Session Setup is hidden until one local completed session exists, then appears as `Adjust next session`. Time selection remains visible because it is the primary first decision. This preserves the anonymous-first design: no account, cookie, or sync requirement.
 
-2026-05-23 owner note: Ryan's suggestion to hide settings for brand-new users until they complete the exercise once feels directionally right because it could reduce first-session friction and distraction while preserving customization after the user understands the default.
+2026-05-23 owner note: T-2026-05-23-14's suggestion to hide settings for brand-new users until they complete the exercise once feels directionally right because it could reduce first-session friction and distraction while preserving customization after the user understands the default.
 
 Technical implementation: completed sessions are stored locally under `exhale-stats` via `useSessionStats`, and settings are stored in localStorage through `exhale-session-length`, `exhale-rhythm`, `exhale-orb-scale`, and the sound palette key. There is no session cookie required. `sessionStorage` is only used for short resume state. The gate reads localStorage session count, and if localStorage is unavailable, falls back to showing setup rather than trapping users in the default.
 

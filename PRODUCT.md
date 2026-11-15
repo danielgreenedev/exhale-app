@@ -111,4 +111,4 @@ Known gaps:
 - Color contrast: some decorative or secondary UI text at reduced opacity may fall below 4.5:1 against #0f1712; content text should stay at 55% Still White or stronger
 - Canvas content (orb, phase rings, particles) is not accessible to screen readers; the phase label ARIA live region is the accessible equivalent
 - Session resume window (60s) has no extension mechanism for users who need more time
-- Same-device validation is still owed for the 97-year-old low-vision phone tester. If the default HUD hardening is not enough, promote optional High Visual Contrast / Large Text mode or voice cues from candidate to implementation
+- Same-device validation is still owed for the older low-vision phone tester (T-2026-06-08-20). If the default HUD hardening is not enough, promote optional High Visual Contrast / Large Text mode or voice cues from candidate to implementation

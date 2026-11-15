@@ -2,12 +2,18 @@
 -- Run it in the Supabase SQL editor (project hlipziitsogzzadkikfp).
 -- It returns ONE cell of JSON. Copy that cell and paste it back to Claude.
 -- Replace OWNER_EMAIL with the owner's sign-in email (add any other test-account emails) before running.
+-- To measure one cohort, such as a recruitment round, set cohort_start to the round's first day.
+-- Only browser identities whose first event falls on or after that date are counted.
+-- Leave it at 2000-01-01 to count everyone.
 
-with owner as (
+with params as (
+  select date '2000-01-01' as cohort_start
+),
+owner as (
   select id from auth.users
   where lower(email) in ('OWNER_EMAIL')
 ),
-ev as (
+ev_all as (
   select e.user_id,
          e.event,
          coalesce(e.properties, '{}'::jsonb) as p,
@@ -18,6 +24,15 @@ ev as (
   left join auth.users u on u.id = e.user_id
   where e.user_id is not null
     and e.user_id not in (select id from owner)
+),
+cohort as (
+  select user_id from ev_all
+  group by user_id
+  having min(created_at) >= (select cohort_start from params)
+),
+ev as (
+  select * from ev_all
+  where user_id in (select user_id from cohort)
 ),
 starts as (
   select * from ev
@@ -43,6 +58,26 @@ user_completes as (
   select user_id, count(*) as n
   from completes
   group by user_id
+),
+first_starts as (
+  select distinct on (user_id) user_id, created_at
+  from starts
+  order by user_id, created_at
+),
+first_session as (
+  -- Events carry no session id. A first session counts as finished when a completion
+  -- arrives before that identity's next fresh start, or within an hour if there is none.
+  select f.user_id,
+         exists (
+           select 1 from completes c
+           where c.user_id = f.user_id
+             and c.created_at > f.created_at
+             and c.created_at < coalesce(
+               (select min(s.created_at) from starts s
+                where s.user_id = f.user_id and s.created_at > f.created_at),
+               f.created_at + interval '1 hour')
+         ) as completed
+  from first_starts f
 ),
 monthly as (
   select to_char(day, 'YYYY-MM') as m,
@@ -94,6 +129,7 @@ exit_phase as (
 )
 select jsonb_pretty(jsonb_build_object(
   'window', jsonb_build_object(
+    'cohort_start', (select cohort_start from params),
     'first_event', (select min(created_at) from ev),
     'last_event', (select max(created_at) from ev),
     'owner_accounts_excluded', (select count(*) from owner)
@@ -109,6 +145,10 @@ select jsonb_pretty(jsonb_build_object(
     'exits_during_settle', (select count(*) from exits where p->>'phase' = 'settle'),
     'exits_during_breathing', (select count(*) from exits
                                where coalesce(p->>'phase', '') <> 'settle')
+  ),
+  'first_session', jsonb_build_object(
+    'users', (select count(*) from first_session),
+    'completed', (select count(*) from first_session where completed)
   ),
   'return_use', jsonb_build_object(
     'users_active_2plus_days', (select count(*) from user_days where active_days >= 2),
