@@ -146,6 +146,8 @@ Do not remove these without replacement:
 
 ## Agent Tooling
 
+- Current state and next steps live in `docs/HANDOFF.md`. Read it at the start of a session. `AGENTS.md` points Codex and other agents to this file and the handoff.
+- Run `exhale-ship` when app changes are ready to ship, not for docs-only or tooling-only changes.
 - Project skills live in `.agents/skills/`, shared with Codex: `exhale-ship`, `exhale-sync-audit`, `exhale-device-qa`, `exhale-accessibility-lab`, `exhale-beta-triage`, `exhale-metrics-review`, and the vendored `impeccable`. Claude Code reads them through per-machine links in `.claude/skills/` (gitignored). Run `npm run skills:link` once on each machine, and again after adding a skill.
 - `.mcp.json` defines a read-only Supabase MCP server scoped to the Exhale project (database and docs tools only). Each machine approves it and signs in once through `/mcp`. Use it for read-only queries such as `supabase/queries/stage0-gate-review.sql`. Never use it to change data or settings.
 - Pushing to `master` deploys production through Vercel. The committed `.claude/settings.json` makes `git push` (and PowerShell `Remove-Item`) always ask for confirmation, even where user-level settings allow them.

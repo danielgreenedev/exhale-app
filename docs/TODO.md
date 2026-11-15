@@ -1,6 +1,6 @@
 # Exhale To-Do List
 
-Last updated: November 14, 2026 (maintenance release and roadmap status review)
+Last updated: November 15, 2026 (Round 1 plan, upkeep items from the 2026-11-14 review, next move)
 
 ## Completed Maintenance Release (2026-11-14)
 
@@ -373,9 +373,9 @@ Primary focus: remain in beta feedback mode. Collect feedback and usage data.
 
 4e. Roadmap candidate, not a build task yet: optional spoken voice guidance. T-2026-05-21-11 asked whether a voice could guide breathing along with the visual. On 2026-05-23, T-2026-05-23-14 supported voice narration but warned that an AI voice may create negative perception, and three additional family testers liked the idea of voice. Next step is scoping the smallest voice experiment, likely spoken phase names only, optional and off by default, before implementation.
 
-5. Pending feedback/data collection: recruit a small open beta group (roughly 10 to 20 testers from the target audience) and capture feedback in `docs/USER_FEEDBACK.md`.
+5. In progress (planned 2026-11-14): target-audience Round 1, about 10 people who do not use self-care apps. Watch 3–5 first sessions, fix anything that breaks the first minute, then send the invitation to the rest and measure the cohort two to three weeks later. Plan, screening question, and messages: "Target-Audience Round 1" in `docs/USER_FEEDBACK.md`. The first 22 testers are now tagged; about a third are confirmed target audience.
 
-6. Pending feedback/data collection: after a meaningful sample of synced sessions, review Supabase `app_events` by pace. `session_started`, `session_complete`, and `session_exited` payloads include `rhythm`, so reads can compare completion rate, return rate, and drop-off phase across Soft / Box / Flow / Relax alongside tester notes.
+6. Pending feedback/data collection: after a meaningful sample of synced sessions, review Supabase `app_events` by pace. The 2026-11-14 gate review had too few starts to compare (Soft 15, Box 9, Flow 1, Relax 0 since 2026-06-22). `session_started`, `session_complete`, and `session_exited` payloads include `rhythm`, so reads can compare completion rate, return rate, and drop-off phase across Soft / Box / Flow / Relax alongside tester notes.
 
 ### Stage 1, ship-quality polish
 
@@ -484,6 +484,14 @@ Use `/impeccable colorize`, `/impeccable delight`, or `/impeccable overdrive` on
 
 9. Resolved 2026-05-20: quiet privacy/terms footer added to home, session complete, and stats. See "Completed Policy Footer" section above.
 
+Upkeep found in the 2026-11-14 review. Not scheduled, and none of it comes before target-audience Round 1:
+
+9a. Security headers: `next.config.ts` sets none. Add a conservative baseline (`Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy`, frame protection, `Permissions-Policy`). A Content-Security-Policy needs care: it must allow Supabase, Google and Apple OAuth returns, Vercel Analytics, and Web Audio. Check every route and the sign-in flows on a preview before production.
+
+9b. Support email alias: the privacy page, terms page, and Account page list the owner's personal email for support and deletion requests. Move to a dedicated address on the `exhale.guide` domain or under the LLC, then update all three pages.
+
+9c. Automated browser smoke tests: there is no Playwright (or similar) suite in the repo, and device checks so far have been ad hoc. A small suite covering first run, a short session to completion, Session Setup, and the Practice and Account routes would catch regressions before pushes, and `exhale-ship` could run it in `prepush`.
+
 ### Stage 2, distribution
 
 Stage 2 comes after the Stage 0 and Stage 1 work above.
@@ -510,4 +518,4 @@ These wait until Stage 0/1 reception justifies taking money. The free breathing 
 
 ## Recommended Next Move
 
-Continue beta feedback collection. The best next step is validation, not another rhythm rewrite or Impeccable command run: use the Next Tester Prompt in `docs/USER_FEEDBACK.md`, and ask whether the Pixel/Facebook Large orb clamp, Box vs Flow rhythm choices, Meta-browser sound behavior, low-vision HUD readability hardening, and HUD crossfade pass solve the current friction. Keep no-pause Flow, voice guidance, Garden skin, Android TWA, and parked Impeccable follow-ups behind one more validation pass.
+Updated 2026-11-15. Run target-audience Round 1 (Stage 0 item 5). The best next step is still validation, not new features or another rhythm rewrite. Start with the watched first sessions, because most people who stop do so within the first minute and only 27% finish their first session. Fix what they show, then send the invitations and measure. The ordered steps are in `docs/HANDOFF.md`. Keep voice guidance, Garden skin, Android TWA, upkeep items 9a–9c, and parked Impeccable follow-ups behind Round 1.
