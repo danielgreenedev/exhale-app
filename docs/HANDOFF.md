@@ -13,7 +13,7 @@ This is the handoff for any agent working on Exhale: Claude Code, Codex, or anot
 ## Current State
 
 - **Stage:** still Stage 0 (Validate). The gate review on 2026-11-14 found the tester-count and return-use criteria met on paper, but not the audience mix. It also found that most sessions are not finished and new-user growth has stalled. The owner decided to extend Stage 0 rather than start Stage 1 build work.
-- **Contact form (pushed 2026-12-02, waiting on Vercel variables):** Privacy and Terms have a Turnstile-protected contact form delivered by Cloudflare Email Service, and the owner's personal email is gone from the app. Messages go to dan@greenphase.dev. The Cloudflare side is ready: the Turnstile widget was created on 2026-12-02, and Email Sending was already set up. The owner still creates the API token and adds the Vercel variables (`docs/DEPLOYMENT.md`, "Contact Form"). Until then the pages link to greenphase.dev. Details are at the top of `docs/TODO.md`.
+- **Contact form (live 2026-12-02):** Privacy and Terms have a Turnstile-protected contact form delivered by Cloudflare Email Service, and the owner's personal email is gone from the app. Messages go to dan@greenphase.dev. The owner confirmed a production test message arrived, with Reply-To set to the sender. Setup is in `docs/DEPLOYMENT.md` ("Contact Form"), and history is at the top of `docs/TODO.md`.
 - **Measurement change (pushed 2026-12-02):** the session screen keeps the phone awake with a Screen Wake Lock, logs sessions that end by hiding or leaving the page (`session_hidden`, `session_left`), and tags session events with a `session_id`. Details are at the top of `docs/TODO.md`. Before that, the last feature was the `/account` page (2026-07-11), and a maintenance release (Next.js 16.4.6, Node 24) shipped on 2026-11-14.
 - **Round 1:** not started as of 2026-12-01. `app_events` shows no activity outside the owner's account since 2026-11-15, and no `cohort_start` is recorded.
 - **Branch:** `master`. Docs commits may sit ahead of `origin/master` until the owner pushes. Pushing `master` deploys production through Vercel, so pushes always need the owner's approval.
@@ -28,8 +28,6 @@ In order. Steps 2 and 4 are the owner's to do; agents support them.
 3. **Fix whatever breaks the first minute.** This is the next time app code should change. Goal: at least half of first sessions finished (baseline 27%, and 14% for people first seen since June). Existing leads are phase uncertainty (T-2026-05-21-10) and pace feeling too fast (T-2026-05-23-14). Parked TODO item 4b (tutorial or stronger orb cues) triggers if another first-timer reports phase uncertainty. Keep the durable invariants below: no onboarding gates, no required sign-in, nothing before the first breath.
 4. **Round 1, Part B: invitations.** The owner sends the invitation in the Round 1 plan to about 6–8 more people, by text or email. Record the send date in the Round 1 section as `cohort_start`.
 5. **Measure, two to three weeks after `cohort_start`.** Run `exhale-metrics-review` with `cohort_start` set, and include the query's new `session_endings` section. Write a dated review into `docs/ROADMAP.md` and recommend a gate decision, marked pending owner confirmation.
-
-Alongside these: the owner creates the `Email Sending Write` API token, adds the four Vercel variables in `docs/DEPLOYMENT.md` ("Contact Form"), redeploys, and sends one test message from production.
 
 Owner calendar items:
 

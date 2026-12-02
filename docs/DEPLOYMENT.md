@@ -84,7 +84,7 @@ The Privacy and Terms pages share a contact form (`src/components/ContactForm.ts
 - Delivery: the Cloudflare Email Service REST API, sending from `exhale@greenphase.dev` to `dan@greenphase.dev`, with Reply-To set to the visitor. On the Workers Free plan, Email Sending may only send to verified destination addresses. Those sends are free and do not count toward the sending quota. Every message goes to one owner address, so the free plan is enough.
 - The form does not use `auth.exhale.guide`, so contact mail never shares the sign-in email's sending reputation.
 
-Environment variables (Vercel, Production and Preview):
+Environment variables (Vercel, Production):
 
 | Variable | Value |
 |----------|-------|
@@ -100,8 +100,8 @@ Setup status:
 1. Done 2026-12-02: Turnstile widget "Exhale contact form" for hostname `exhale.guide`, Managed mode, created with the `cf` CLI.
 2. Already in place: `greenphase.dev` has been onboarded to Email Sending since 2026-11-26 (return path `cf-bounce.greenphase.dev`, DKIM selector `cf-bounce`). It is shared with the greenphase.dev site. Its Google MX records must stay as they are. Email Routing reports `misconfigured` (`mx.foreign`) because inbound mail goes to Google, which is expected and does not affect sending.
 3. Already in place: `dan@greenphase.dev` has been a verified destination address since 2026-11-27.
-4. Owner: My Profile > API Tokens > Create Token > Custom token with the `Email Sending Write` permission on that account only. Paste it straight into Vercel.
-5. Owner: add the four required variables in Vercel (Production and Preview), redeploy, and send a test message from `https://exhale.guide/privacy#contact`.
+4. Done 2026-12-02 by the owner: API token "Exhale-Email" (account policy, Email Sending Read and Edit, no expiry, no IP filter).
+5. Done 2026-12-02 by the owner: the four variables are set in Vercel for Production, and a production test message arrived. Use Production only for the site key, unless the Turnstile widget also allows a preview hostname. The code trims every value, because a pasted trailing space in the site key broke the first test.
 
 Local testing: Turnstile's test keys always pass on localhost (site key `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA`). Leave the Cloudflare email variables unset locally, and the route stops with `not_configured` after a real spam check. A local `next build` + `next start` runs with `NODE_ENV=production`, so the localhost auth bypass is off and the app talks to the production Supabase project. Browser tests against a local production build must intercept Supabase requests.
 

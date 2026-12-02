@@ -2,7 +2,7 @@
 
 Last updated: December 2, 2026 (session ending measurement and screen wake lock)
 
-## Contact Form On Policy Pages (pushed 2026-12-02, waiting on Vercel variables)
+## Completed Contact Form On Policy Pages (live 2026-12-02)
 
 - Why: the owner did not want the personal email on the site, or to send people to another site to make contact.
 - The Contact section of Privacy and Terms reads "Exhale is developed by Green Phase Software LLC" (linked to greenphase.dev) and holds a form: first name, last name (optional), email, and message (at least 4 characters). The Account page's "Request cloud data deletion" and "Contact support" now open `/privacy#contact`.
@@ -11,7 +11,8 @@ Last updated: December 2, 2026 (session ending measurement and screen wake lock)
 - Verified 2026-12-02: lint, `tsc --noEmit`, Jest 171/171 (new validation and route tests), and `next build`. A browser run against a local production build with Turnstile's test keys passed 23 checks. These covered: no Turnstile load before the form is used, field errors and focus, the honeypot staying out of reach, a real siteverify pass, the failure and success notices, and a fresh token for the second send.
 - First production test (2026-12-02): the form showed "The spam check could not load". The cause was a trailing space in the site key pasted into Vercel, which made Turnstile refuse to render. The code now trims every contact setting, logs Turnstile render and load errors to the console separately, and gives a render failure its own message. The same change stops Chrome autofill from turning the dark fields light blue.
 - Messages go from `exhale@greenphase.dev` to `dan@greenphase.dev` by default. The Turnstile widget was created on 2026-12-02. Email Sending on `greenphase.dev` and the verified destination address were already in place from the greenphase.dev setup in November.
-- Still to do (owner): create the `Email Sending Write` API token, add the four Vercel variables (`docs/DEPLOYMENT.md`, "Contact Form"), redeploy, and send one real test message from production.
+- Setup finished 2026-12-02: the owner created the `Email Sending Write` API token and added the four Production variables in Vercel. A production test message arrived at dan@greenphase.dev, and replying went to the sender. The confirmation now reads "Your message was sent to Green Phase Software." The earlier "replies will go to <your email>" read as if the message went to the visitor.
+- Previews: `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is also set for Preview. The widget only allows `exhale.guide`, so the spam check fails on `vercel.app` preview addresses. Remove the key from Preview, or add a preview hostname to the widget, if previews need a working form.
 
 ## Completed Session Ending Measurement And Screen Wake Lock (pushed 2026-12-02)
 
