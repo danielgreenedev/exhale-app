@@ -62,7 +62,7 @@ Supabase stores:
 
 - `breathing_sessions`: practice history.
 - `user_settings`: timer length, Circle Size, sound choice, and rhythm.
-- `app_events`: timer selections, session starts, early exits, and completions for synced users. Session start, completion, and exit payloads include `rhythm` so Supabase reads can compare completion and drop-off by pace.
+- `app_events`: timer selections, session starts, early exits, completions, and departures (`session_hidden` when the page is hidden mid-session, `session_left` when the app navigates away from the session screen without Exit) for every browser identity, anonymous included. Session start, completion, and exit payloads include `rhythm` so Supabase reads can compare completion and drop-off by pace. From 2026-12, session events also carry a per-visit `session_id`.
 - `email_update_subscriptions`: explicit opt-in consent for future Email Updates.
 
 ## Email Auth Delivery

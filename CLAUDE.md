@@ -43,6 +43,8 @@ The center orb is the primary timing object. Keep the outer guide ring and incom
 - `src/hooks/useBreathingSession.ts` — RAF-based session state machine; accepts rhythm
 - `src/hooks/useAudioEngine.ts` — Web Audio API synthesis (no external files); rhythm-aware breath filter ramp
 - `src/hooks/useSessionStats.ts` — localStorage + Supabase session persistence
+- `src/hooks/useScreenWakeLock.ts` — keeps the screen awake during Beginning in and breathing
+- `src/hooks/useSessionDepartureEvents.ts` — logs sessions that end by hiding or leaving the page instead of Exit or completion
 - `src/lib/breathing.ts` — RHYTHMS registry, phase configs, session lengths, easing math
 - `src/lib/sound.ts` — sound palette labels and storage IDs
 - `src/lib/auth.tsx` — anonymous-first auth with optional Google, Apple, and email sign-in
@@ -50,7 +52,7 @@ The center orb is the primary timing object. Keep the outer guide ring and incom
 - `src/lib/supabase.ts` — browser Supabase client singleton
 - `src/lib/settingsSync.ts` — local/cloud round-trip for orb scale, sound, session length, rhythm
 - `src/lib/sessionSync.ts` — local/cloud session merge helpers (dedup-aware)
-- `src/lib/appEvents.ts` — Supabase event logging for synced users
+- `src/lib/appEvents.ts` — Supabase event logging under each visitor's Exhale user id, anonymous or signed in
 
 ## Design Principles
 
@@ -103,7 +105,7 @@ Supabase is optional from the user's point of view and appears through Sign In f
 |-------|---------|
 | `breathing_sessions` | Cloud practice history |
 | `user_settings` | Timer length, Circle Size, sound choice, and rhythm |
-| `app_events` | Lightweight counts for timer selection, session start, early exit, and completion |
+| `app_events` | Lightweight counts for timer selection, session start, early exit, completion, and page-hide or leave-screen departures. Session events share a per-visit `session_id` |
 | `email_update_subscriptions` | Explicit opt-in consent for future Email Updates |
 | `quotes` | Rotating inspirational quotes for the session complete screen (read-only via RLS) |
 
@@ -119,7 +121,8 @@ These are intentional — don't undo them without understanding the rationale:
 - **Selectable pace (Soft / Box / Flow / Relax)** — Soft is the default easiest no-hold loop, Box is the 4-4-4-4 structure, Flow is the smoother no-hold option, and Relax uses the legacy `box` id for compatibility while keeping the 4-7-8 timing visible in the picker. Alternates are accessibility-oriented, not preference-oriented. Rhythm is locked at session start; it does not change mid-session.
 - **Post-exhale handling** — there is no internal or visible post-exhale `Relax`, `Pause`, `Breathe naturally`, or `rest` phase in current rhythms. `Relax` is a selectable rhythm name, not a phase. Box's second post-exhale beat is a `Hold`, not a rest/relax phase. Do not reintroduce a post-exhale rest phase without fresh beta evidence.
 - **Anticipatory cue in the final 0.8s of each phase, or 25% of phase duration, whichever is smaller** — guide-ring picks up the next-phase color and audio plays a quiet pre-cue. The proportional cap keeps the lead from feeling jittery on short phases. No HUD text cue (removed because it competed with the central phase label and countdown).
-- **8s Settling In before first breath** — gives the user a quiet transition from "reading the screen" to "being in the session."
+- **4s Settling In ("Beginning in") before first breath** — gives the user a quiet transition from "reading the screen" to "being in the session." Shortened from 8s on 2026-06-08.
+- **Screen stays awake during a session** — the session screen holds a Screen Wake Lock through Beginning in and breathing, and releases it on pause, exit, and completion. Sessions need no touches, so without it most phones dim and lock 30–60 seconds in. Browsers without the API keep their normal behavior.
 - **New-user defaults** — Quick / 3 min, Soft rhythm, medium Circle Size, and Warm sound are the first-run defaults so the first session feels short, gentle, visually balanced, and warm when audio is allowed.
 - **Session resume (60s window)** — exiting a session shows an exit guard; sessionStorage holds state for 60s so accidental exits don't lose progress.
 - **Resume directly below Begin** — when a resumable session exists, the continuation action sits next to the primary start action before Session Setup.

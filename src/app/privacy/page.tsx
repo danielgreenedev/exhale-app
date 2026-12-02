@@ -43,7 +43,7 @@ export default function PrivacyPage() {
               Privacy
             </h1>
             <p className="text-still-white/[0.58] text-xs tracking-[0.05em] font-light">
-              Last updated June 29, 2026
+              Last updated December 2, 2026
             </p>
           </div>
         </header>
@@ -115,10 +115,11 @@ export default function PrivacyPage() {
 
         <Section title="Lightweight usage counts">
           <p>
-            For synced users only, Exhale logs simple event counts (timer selected,
-            session started, session exited, session completed) to help understand whether
-            the default timer, sound choice, and first-use flow are working. These counts
-            are tied to your Exhale user id. They are not sold or shared with third
+            Exhale logs simple event counts (timer selected; session started, completed,
+            or exited; and whether a session was hidden or left before the end) to help
+            understand whether the default timer, sound choice, and first-use flow are
+            working. Every visitor gets a random Exhale user id, whether or not they sign
+            in, and these counts are tied to it. They are not sold or shared with third
             parties.
           </p>
         </Section>
@@ -134,9 +135,9 @@ export default function PrivacyPage() {
 
         <Section title="How data is stored">
           <p>
-            Practice history, settings, usage counts (when you have sign-in
-            turned on) are stored on Supabase, with access controls so that only your
-            identity can read or write your records. Email update consent is also stored
+            Practice history, settings, and usage counts are stored on Supabase under your
+            Exhale user id, whether or not you sign in, with access controls so that only
+            your identity can read or write your records. Email update consent is also stored
             on Supabase when you opt in. Local-only data stays on your device.
           </p>
         </Section>

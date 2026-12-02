@@ -8,6 +8,8 @@ import SessionComplete from '@/components/SessionComplete';
 import { useBreathingSession } from '@/hooks/useBreathingSession';
 import { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useSessionStats } from '@/hooks/useSessionStats';
+import { useScreenWakeLock } from '@/hooks/useScreenWakeLock';
+import { useSessionDepartureEvents } from '@/hooks/useSessionDepartureEvents';
 import {
   DEFAULT_ORB_SCALE,
   DEFAULT_RHYTHM,
@@ -19,7 +21,7 @@ import {
   normalizeRhythmId,
 } from '@/lib/breathing';
 import { useUserId } from '@/lib/auth';
-import { logAppEvent } from '@/lib/appEvents';
+import { createSessionId, logAppEvent } from '@/lib/appEvents';
 import {
   DEFAULT_SOUND_PALETTE,
   isSoundPaletteId,
@@ -168,6 +170,35 @@ function GameContent() {
   const [fullscreenSupported, setFullscreenSupported] = useState(false);
   const [metaInAppBrowser, setMetaInAppBrowser] = useState(false);
   const [showSilentModeHint, setShowSilentModeHint] = useState(false);
+  const [sessionId, setSessionId] = useState(createSessionId);
+
+  // Keep the screen on through Beginning in and breathing; let it sleep when paused or done.
+  const wakeLockGrantedRef = useScreenWakeLock((settling && !showExitGuard) || sessionState === 'running');
+
+  const { markEnded, resetDepartures } = useSessionDepartureEvents({
+    userId,
+    inProgress: sessionState !== 'complete'
+      && (settling || sessionState === 'running' || sessionState === 'paused'),
+    getProperties: () => {
+      const base = {
+        session_id: sessionId,
+        length: lengthParam,
+        rhythm: rhythm.id,
+        duration: sessionDuration,
+        cycles: totalCycles,
+        resumed: initialElapsed > 0,
+        wake_lock: wakeLockGrantedRef.current,
+      };
+      if (settling) return { ...base, elapsed: 0, phase: 'settle', state: 'settle' };
+      return {
+        ...base,
+        elapsed: Math.round(elapsedRef.current),
+        cycle_number: cycleNumber,
+        phase: currentPhase.phase,
+        state: sessionState,
+      };
+    },
+  });
 
   const prevPhaseIndexRef = useRef(-1);
   const anticipationCueRef = useRef(-1);
@@ -381,6 +412,7 @@ function GameContent() {
 
     sessionStartedEventRef.current = true;
     logAppEvent(userId, 'session_started', {
+      session_id: sessionId,
       length: lengthParam,
       rhythm: rhythm.id,
       duration: sessionDuration,
@@ -389,8 +421,9 @@ function GameContent() {
       initial_elapsed: Math.round(initialElapsed),
       sound: soundPalette,
       orb_scale: orbScale,
+      wake_lock: wakeLockGrantedRef.current,
     });
-  }, [sessionState, userId, lengthParam, rhythm, sessionDuration, totalCycles, initialElapsed, soundPalette, orbScale]);
+  }, [sessionState, userId, sessionId, lengthParam, rhythm, sessionDuration, totalCycles, initialElapsed, soundPalette, orbScale, wakeLockGrantedRef]);
 
   // Save session and stop audio on complete
   useEffect(() => {
@@ -407,13 +440,15 @@ function GameContent() {
       });
       if (!saved) setSessionSaveError(true);
       logAppEvent(userId, 'session_complete', {
+        session_id: sessionId,
         duration: sessionDuration,
         cycles: totalCycles,
         length: lengthParam,
         rhythm: rhythm.id,
+        wake_lock: wakeLockGrantedRef.current,
       });
     }
-  }, [sessionState, stopAmbient, saveSession, sessionDuration, totalCycles, lengthParam, rhythm, userId]);
+  }, [sessionState, stopAmbient, saveSession, sessionDuration, totalCycles, lengthParam, rhythm, userId, sessionId, wakeLockGrantedRef]);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -481,9 +516,11 @@ function GameContent() {
   }, [showExitGuard]);
 
   const doExit = () => {
+    markEnded();
     if (settling) {
       clearSettleTimer();
       logAppEvent(userId, 'session_exited', {
+        session_id: sessionId,
         length: lengthParam,
         rhythm: rhythm.id,
         elapsed: 0,
@@ -492,11 +529,13 @@ function GameContent() {
         phase: 'settle',
         started: false,
         resumed: false,
+        wake_lock: wakeLockGrantedRef.current,
       });
     } else if (sessionState === 'running' || sessionState === 'paused') {
       const elapsed = Math.round(elapsedRef.current);
       saveResumeState(lengthParam, elapsedRef.current);
       logAppEvent(userId, 'session_exited', {
+        session_id: sessionId,
         length: lengthParam,
         rhythm: rhythm.id,
         elapsed,
@@ -505,6 +544,7 @@ function GameContent() {
         cycle_number: cycleNumber,
         phase: currentPhase.phase,
         resumed: initialElapsed > 0,
+        wake_lock: wakeLockGrantedRef.current,
       });
     }
     stopAmbient();
@@ -549,6 +589,8 @@ function GameContent() {
 
     sessionSavedRef.current = false;
     sessionStartedEventRef.current = false;
+    setSessionId(createSessionId());
+    resetDepartures();
     prevPhaseIndexRef.current = -1;
     anticipationCueRef.current = -1;
     audioStartedRef.current = false;

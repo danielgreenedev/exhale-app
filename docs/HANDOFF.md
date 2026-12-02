@@ -1,6 +1,6 @@
 # Agent Handoff
 
-Last updated: 2026-11-15 (Stage 0 extension, tester audience tags, Round 1 plan, agent tooling)
+Last updated: 2026-12-02 (session ending measurement and screen wake lock, ahead of Round 1)
 
 This is the handoff for any agent working on Exhale: Claude Code, Codex, or another model. It is overwritten on each handoff. The durable record is the commit history plus `docs/ROADMAP.md`, `docs/TODO.md`, `docs/OPEN_QUESTIONS.md`, and `docs/USER_FEEDBACK.md`.
 
@@ -13,18 +13,20 @@ This is the handoff for any agent working on Exhale: Claude Code, Codex, or anot
 ## Current State
 
 - **Stage:** still Stage 0 (Validate). The gate review on 2026-11-14 found the tester-count and return-use criteria met on paper, but not the audience mix. It also found that most sessions are not finished and new-user growth has stalled. The owner decided to extend Stage 0 rather than start Stage 1 build work.
-- **App code:** nothing in flight. The last feature was the `/account` page (2026-07-11). A maintenance release (Next.js 16.4.6, Node 24) shipped on 2026-11-14. Everything since then is docs and agent tooling.
+- **App code:** one change committed on the desktop on 2026-12-02, not yet pushed or deployed. The session screen keeps the phone awake with a Screen Wake Lock, logs sessions that end by hiding or leaving the page (`session_hidden`, `session_left`), and tags session events with a `session_id`. Details are at the top of `docs/TODO.md`. Before that, the last feature was the `/account` page (2026-07-11), and a maintenance release (Next.js 16.4.6, Node 24) shipped on 2026-11-14.
+- **Round 1:** not started as of 2026-12-01. `app_events` shows no activity outside the owner's account since 2026-11-15, and no `cohort_start` is recorded.
 - **Branch:** `master`. Docs commits may sit ahead of `origin/master` until the owner pushes. Pushing `master` deploys production through Vercel, so pushes always need the owner's approval.
 - **Unmerged work:** the July 5 onboarding/profile variant lives only on the owner's desktop as the unpushed branch `account-onboarding-0705`. Do not apply `supabase/migrations/006-account-profiles.sql` unless that work is merged.
 
 ## Next Steps
 
-In order. Steps 1 and 3 are the owner's to do; agents support them.
+In order. Steps 2 and 4 are the owner's to do; agents support them.
 
-1. **Round 1, Part A: watched first sessions.** The owner watches 3–5 people who do not use self-care apps try Exhale for the first time. The plan, screening question, and script are under "Target-Audience Round 1" in `docs/USER_FEEDBACK.md`. When the owner reports back, log each person with the intake template (new IDs start at T-YYYY-MM-DD-23, tagged for target audience), then triage with `exhale-beta-triage`.
-2. **Fix whatever breaks the first minute.** This is the next time app code should change. Goal: at least half of first sessions finished (baseline 27%, and 14% for people first seen since June). Existing leads are phase uncertainty (T-2026-05-21-10) and pace feeling too fast (T-2026-05-23-14). Parked TODO item 4b (tutorial or stronger orb cues) triggers if another first-timer reports phase uncertainty. Keep the durable invariants below: no onboarding gates, no required sign-in, nothing before the first breath.
-3. **Round 1, Part B: invitations.** The owner sends the invitation in the Round 1 plan to about 6–8 more people, by text or email. Record the send date in the Round 1 section as `cohort_start`.
-4. **Measure, two to three weeks after `cohort_start`.** Run `exhale-metrics-review` with `cohort_start` set. Write a dated review into `docs/ROADMAP.md` and recommend a gate decision, marked pending owner confirmation.
+1. **Ship the measurement change before Part B.** It is committed, with the `/privacy` copy corrected to match. Run `exhale-ship prepush`, then the owner pushes `master`. Then, on a real phone: start a Quick session and confirm the screen stays on to the end. Start another, switch apps mid-session, and confirm that a `session_hidden` row with a `session_id` appears in `app_events` (read-only MCP). Part B is the measured cohort and cannot be re-run, so this must land first. It can ship before or during Part A.
+2. **Round 1, Part A: watched first sessions.** The owner watches 3–5 people who do not use self-care apps try Exhale for the first time. The plan, screening question, and script are under "Target-Audience Round 1" in `docs/USER_FEEDBACK.md`. When the owner reports back, log each person with the intake template (new IDs start at T-YYYY-MM-DD-23, tagged for target audience), then triage with `exhale-beta-triage`.
+3. **Fix whatever breaks the first minute.** This is the next time app code should change. Goal: at least half of first sessions finished (baseline 27%, and 14% for people first seen since June). Existing leads are phase uncertainty (T-2026-05-21-10) and pace feeling too fast (T-2026-05-23-14). Parked TODO item 4b (tutorial or stronger orb cues) triggers if another first-timer reports phase uncertainty. Keep the durable invariants below: no onboarding gates, no required sign-in, nothing before the first breath.
+4. **Round 1, Part B: invitations.** The owner sends the invitation in the Round 1 plan to about 6–8 more people, by text or email. Record the send date in the Round 1 section as `cohort_start`.
+5. **Measure, two to three weeks after `cohort_start`.** Run `exhale-metrics-review` with `cohort_start` set, and include the query's new `session_endings` section. Write a dated review into `docs/ROADMAP.md` and recommend a gate decision, marked pending owner confirmation.
 
 Owner calendar items:
 
@@ -33,12 +35,13 @@ Owner calendar items:
 
 ## When To Run exhale-ship
 
-Not now. There is no app code change to ship, and the owner sees no reason to run the pipeline (2026-11-15). Run `exhale-ship` in `precommit` or `prepush` mode once a change to `src/`, tests, auth/sync, styling, or visible copy is ready, starting with any fix from step 2. For docs-only or tooling-only changes, `git diff --check` and a careful read-through are enough.
+The measurement change passed `precommit` on 2026-12-02. Run `prepush` before the owner pushes it. After that, run `exhale-ship` in `precommit` or `prepush` mode whenever a change to `src/`, tests, auth/sync, styling, or visible copy is ready, such as a fix from step 3. For docs-only or tooling-only changes, `git diff --check` and a careful read-through are enough.
 
 ## Open Owner Decisions
 
 Do not act on these without the owner:
 
+- **Vercel Web Analytics on `/privacy`.** The page says Exhale does not use "third-party analytics" and has no third-party scripts on the breathing pages. Vercel Web Analytics has been installed since 2026-06-23. Its script is served from exhale.guide and sets no cookies, but Vercel is a third party. Decide whether to name it on the page.
 - **Impeccable upgrade.** Upstream now installs through an installer that adds a hook and downloads a binary, so `npx skills update impeccable` was skipped. Decide before the next design pass.
 - **Purging tester details from git history.** Names, family relationships, a city, an age, and a local path were scrubbed from the current docs on 2026-11-14, but older commits on GitHub still contain them. Rewriting history needs a force-push and breaks the laptop and Codex clones. Not recommended unless the owner wants it.
 - **Merging `account-onboarding-0705`.** Superseded in practice by the shipped `/account` page.

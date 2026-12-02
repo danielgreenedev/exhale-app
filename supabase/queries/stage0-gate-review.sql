@@ -65,8 +65,9 @@ first_starts as (
   order by user_id, created_at
 ),
 first_session as (
-  -- Events carry no session id. A first session counts as finished when a completion
-  -- arrives before that identity's next fresh start, or within an hour if there is none.
+  -- Events before 2026-12 carry no session id (see session_endings for later sessions).
+  -- A first session counts as finished when a completion arrives before that identity's
+  -- next fresh start, or within an hour if there is none.
   select f.user_id,
          exists (
            select 1 from completes c
@@ -126,6 +127,38 @@ exit_phase as (
          )::numeric, 2) as median_fraction_done
   from exits
   group by 1
+),
+tracked_sessions as (
+  -- Sessions logged with a session_id (shipped 2026-12). Each visit to the session screen
+  -- gets one id. A resume within the 60-second window is a new visit with a new id.
+  select p->>'session_id' as sid,
+         bool_or(event = 'session_started'
+                 and coalesce(p->>'resumed', 'false') <> 'true') as fresh_start,
+         bool_or(event = 'session_started' and p->>'resumed' = 'true') as resumed,
+         -- Any event, not just the start: a start without Beginning in (Breathe again,
+         -- resume) can be logged before the browser has granted the lock.
+         bool_or(p->>'wake_lock' = 'true') as wake_lock,
+         bool_or(event = 'session_complete') as completed,
+         bool_or(event = 'session_exited') as exited,
+         bool_or(event = 'session_left') as left_screen,
+         count(*) filter (where event = 'session_hidden') as hides,
+         (array_agg(event order by created_at desc))[1] as last_event,
+         (array_agg(p order by created_at desc))[1] as last_p
+  from ev
+  where p ? 'session_id'
+  group by 1
+),
+tracked_endings as (
+  select *,
+         case
+           when completed then 'completed'
+           when exited then 'exited'
+           when left_screen then 'left_screen'
+           when last_event = 'session_hidden' then 'hidden_no_return'
+           else 'no_signal'
+         end as ending
+  from tracked_sessions
+  where not resumed
 )
 select jsonb_pretty(jsonb_build_object(
   'window', jsonb_build_object(
@@ -186,5 +219,36 @@ select jsonb_pretty(jsonb_build_object(
   'exits_by_phase', (select jsonb_object_agg(phase, jsonb_build_object(
         'exits', exit_n,
         'median_fraction_done', median_fraction_done))
-      from exit_phase)
+      from exit_phase),
+  'session_endings', jsonb_build_object(
+    -- Only sessions that carry a session_id. "breathing" means guided breathing began
+    -- (a fresh session_started); "settle_only" means the visit ended during Beginning in.
+    'breathing', (select jsonb_object_agg(ending, n) from (
+        select ending, count(*) as n from tracked_endings
+        where fresh_start group by 1) x),
+    'settle_only', (select jsonb_object_agg(ending, n) from (
+        select ending, count(*) as n from tracked_endings
+        where not fresh_start group by 1) x),
+    'breathing_with_wake_lock', (select count(*) from tracked_endings
+                                 where fresh_start and wake_lock),
+    'completed_after_a_hide', (select count(*) from tracked_endings
+                               where fresh_start and completed and hides > 0),
+    'hidden_no_return', (select jsonb_build_object(
+        'median_elapsed_s', round(percentile_cont(0.5) within group (
+            order by (last_p->>'elapsed')::numeric)::numeric, 0),
+        'by_state', (select jsonb_object_agg(s, n) from (
+            select coalesce(last_p->>'state', '(none)') as s, count(*) as n
+            from tracked_endings
+            where fresh_start and ending = 'hidden_no_return' group by 1) y),
+        'by_phase', (select jsonb_object_agg(ph, n) from (
+            select coalesce(last_p->>'phase', '(none)') as ph, count(*) as n
+            from tracked_endings
+            where fresh_start and ending = 'hidden_no_return' group by 1) z))
+      from tracked_endings
+      where fresh_start and ending = 'hidden_no_return'),
+    'left_screen_median_elapsed_s', (select round(percentile_cont(0.5) within group (
+        order by (last_p->>'elapsed')::numeric)::numeric, 0)
+      from tracked_endings
+      where fresh_start and ending = 'left_screen')
+  )
 )) as stage0_gate_review;

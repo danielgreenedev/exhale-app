@@ -23,6 +23,7 @@ Turn Exhale's production data into a short, honest read on whether people use it
    - If the `supabase` MCP server (read-only, project-scoped, in `.mcp.json`) is connected, run the query with its SQL tool. Substitute the owner's sign-in email for `OWNER_EMAIL` at run time only. Never write the email into the repo.
    - Otherwise copy the query to the clipboard (`clip.exe < supabase/queries/stage0-gate-review.sql` on Windows; replace `OWNER_EMAIL` first). Ask the owner to run it in the Supabase SQL editor and paste back the single result cell.
    - To measure a recruitment round, set `cohort_start` in the query's `params` CTE to the day the invitations went out (at run time, or in the clipboard copy). Round plans live in `docs/USER_FEEDBACK.md`. Report `first_session` (people who finished their first session) next to fresh-start completion.
+   - For sessions from 2026-12 on, report `session_endings` too: how breathing sessions ended (completed, Exit, left the screen, hidden without coming back, no signal), and how many held a screen wake lock.
 3. Vercel Web Analytics: query project `exhale-app` (team slug `green-phase-software-llc`) with the Vercel MCP `aggregate_pageviews` tool. Pull, for the review window:
    - by month, and by week for the recent trend;
    - by `requestPath` filtered to `/`, `/game` and `/stats` (the start funnel);

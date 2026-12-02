@@ -1,6 +1,19 @@
 # Exhale To-Do List
 
-Last updated: November 15, 2026 (Round 1 plan, upkeep items from the 2026-11-14 review, next move)
+Last updated: December 2, 2026 (session ending measurement and screen wake lock)
+
+## Completed Session Ending Measurement And Screen Wake Lock (2026-12-02, not yet deployed)
+
+Done before Round 1 Part B, because the measured cohort cannot be re-run.
+
+- Why: a 2026-12-01 check of `app_events` found that 75 of 170 fresh starts had no recorded ending. Only the Exit button logged a quit, so closing the tab, a back gesture, an app switch, or a phone lock left nothing. Sessions need no touches, and nothing kept the screen on, so phones could auto-lock mid-session while the session kept running unseen. 12 of 40 paired completions were logged 20+ seconds late, 7 of them over 5 minutes late.
+- `src/hooks/useScreenWakeLock.ts`: the session screen holds a Screen Wake Lock through Beginning in and breathing, released on pause, the exit guard, exit, and completion, and requested again when the page returns to view. Browsers without the API, or that refuse it, behave as before. No visible change.
+- `src/hooks/useSessionDepartureEvents.ts`: new `session_hidden` (page hidden mid-session, sent with `keepalive`, numbered by `hide_count`) and `session_left` (in-app navigation away from the session screen without Exit, such as back after Resume) events. A back gesture after Begin unloads the page, so it shows up as `session_hidden`. No migration: `app_events.event` is free text.
+- Session events now carry a per-visit `session_id` and record `wake_lock` (whether the browser had granted the lock by then). `supabase/queries/stage0-gate-review.sql` has a new `session_endings` section that groups by `session_id`. It was checked against synthetic sessions and runs on live data.
+- Explicit Exits are not explained by this: 50 of 55 happened with the page awake, a median of 37 seconds in. Those are deliberate quits, and Round 1 Part A is how to learn why.
+- Verified 2026-12-02 (`exhale-ship precommit`): `git diff --check`, lint, `tsc --noEmit`, Jest 153/153 (new hook and sender tests, including a Strict Mode remount test that fails if the leave event is not deferred), and `next build`. A Playwright run against the production build, with Supabase answered locally, passed 27 checks covering the wiring: lock requested in Beginning in and on resume, released on pause, Exit, and hide, and the right events and payloads for hide, Exit, Resume-then-back, and hiding during Beginning in. A second run without request interception, against a local stand-in for Supabase, confirmed that `session_hidden` arrives on back navigation and on tab close (6 of 6, Chromium 149).
+- `/privacy` now says usage counts are logged for every visitor under a random Exhale user id, whether or not they sign in, and lists the hide and leave events. It also says practice history and settings are stored under that id whether or not the visitor signs in. The old copy said "for synced users only" and "when you have sign-in turned on", which was already inaccurate before this change.
+- Still to do: deploy before the Round 1 Part B invitations. Then check on a real phone that the screen stays on through a 3-minute session, and that a `session_hidden` row appears after switching apps mid-session. Safari and the Meta in-app browsers are untested.
 
 ## Completed Maintenance Release (2026-11-14)
 
@@ -523,4 +536,4 @@ These wait until Stage 0/1 reception justifies taking money. The free breathing 
 
 ## Recommended Next Move
 
-Updated 2026-11-15. Run target-audience Round 1 (Stage 0 item 5). The best next step is still validation, not new features or another rhythm rewrite. Start with the watched first sessions, because most people who stop do so within the first minute and only 27% finish their first session. Fix what they show, then send the invitations and measure. The ordered steps are in `docs/HANDOFF.md`. Keep voice guidance, Garden skin, Android TWA, upkeep items 9a–9c, and parked Impeccable follow-ups behind Round 1.
+Updated 2026-12-02. Deploy the session ending measurement and screen wake lock change (top of this file) before Round 1 Part B goes out. Then run target-audience Round 1 (Stage 0 item 5). The best next step is still validation, not new features or another rhythm rewrite. Start with the watched first sessions, because most people who stop do so within the first minute and only 27% finish their first session. Fix what they show, then send the invitations and measure. The ordered steps are in `docs/HANDOFF.md`. Keep voice guidance, Garden skin, Android TWA, upkeep items 9a–9c, and parked Impeccable follow-ups behind Round 1.
