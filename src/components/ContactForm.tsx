@@ -118,7 +118,7 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
         setValues(EMPTY_MESSAGE);
         setErrors({});
         setSendState('sent');
-        setNotice(`Thank you. Your message was sent, and replies will go to ${message.email}.`);
+        setNotice('Thank you. Your message was sent to Green Phase Software.');
       } else if (result.error === 'invalid_fields' && result.fields) {
         setErrors(result.fields);
         fail('Some fields need another look.');
