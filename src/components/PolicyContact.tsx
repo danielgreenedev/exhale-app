@@ -9,7 +9,9 @@ const GREEN_PHASE_URL = 'https://greenphase.dev';
 // Turnstile site key is set at build time. Until then the section points to the
 // contact form on greenphase.dev, so a deploy before setup never shows a broken form.
 export function PolicyContact({ topic }: { topic: string }) {
-  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  // Trimmed because a value pasted into Vercel with a trailing space makes Turnstile
+  // refuse to render (seen in production on 2026-12-02).
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
 
   return (
     <>

@@ -142,41 +142,54 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
       .then((turnstile) => {
         const container = containerRef.current;
         if (!container) return;
-        widgetIdRef.current =
-          turnstile.render(container, {
-            sitekey: siteKey,
-            action: 'contact',
-            theme: 'dark',
-            size: 'flexible',
-            appearance: 'interaction-only',
-            callback: (token: string) => {
-              tokenRef.current = token;
-              setNeedsInteraction(false);
-              const pending = pendingMessageRef.current;
-              if (pending) {
-                pendingMessageRef.current = null;
-                void deliver(pending, token);
-              }
-            },
-            'expired-callback': () => {
-              tokenRef.current = null;
-            },
-            'timeout-callback': () => {
-              tokenRef.current = null;
-            },
-            'before-interactive-callback': () => setNeedsInteraction(true),
-            'after-interactive-callback': () => setNeedsInteraction(false),
-            'error-callback': () => {
-              tokenRef.current = null;
-              if (pendingMessageRef.current) {
-                pendingMessageRef.current = null;
-                fail('The spam check could not finish. Please try sending again.');
-              }
-              return true;
-            },
-          }) ?? null;
+        try {
+          widgetIdRef.current =
+            turnstile.render(container, {
+              sitekey: siteKey,
+              action: 'contact',
+              theme: 'dark',
+              size: 'flexible',
+              appearance: 'interaction-only',
+              callback: (token: string) => {
+                tokenRef.current = token;
+                setNeedsInteraction(false);
+                const pending = pendingMessageRef.current;
+                if (pending) {
+                  pendingMessageRef.current = null;
+                  void deliver(pending, token);
+                }
+              },
+              'expired-callback': () => {
+                tokenRef.current = null;
+              },
+              'timeout-callback': () => {
+                tokenRef.current = null;
+              },
+              'before-interactive-callback': () => setNeedsInteraction(true),
+              'after-interactive-callback': () => setNeedsInteraction(false),
+              'error-callback': (code: string) => {
+                console.warn('[contact] Turnstile reported an error:', code);
+                tokenRef.current = null;
+                if (pendingMessageRef.current) {
+                  pendingMessageRef.current = null;
+                  fail('The spam check could not finish. Please try sending again.');
+                }
+                return true;
+              },
+            }) ?? null;
+        } catch (error) {
+          // The script loaded, but Turnstile refused the widget settings, for example
+          // a malformed site key. This is a setup problem, not the visitor's network.
+          console.error('[contact] Turnstile could not render:', error);
+          checkStartedRef.current = false;
+          if (pendingMessageRef.current) {
+            pendingMessageRef.current = null;
+            fail('The spam check could not start. Please try again in a few minutes.');
+          }
+        }
       })
-      .catch(() => {
+      .catch((error) => {
+        console.error('[contact] Turnstile script did not load:', error);
         checkStartedRef.current = false;
         if (pendingMessageRef.current) {
           pendingMessageRef.current = null;

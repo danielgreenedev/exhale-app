@@ -94,6 +94,21 @@ describe('POST /api/contact', () => {
     expect(email.text).toContain('Hello there');
   });
 
+  it('trims stray spaces and line breaks from pasted settings', async () => {
+    process.env.TURNSTILE_SECRET_KEY = ' turnstile-secret\n';
+    process.env.CLOUDFLARE_ACCOUNT_ID = 'account-123 ';
+    process.env.CLOUDFLARE_EMAIL_API_TOKEN = '\temail-token \n';
+    process.env.CONTACT_TO_EMAIL = '   ';
+    mockUpstream();
+    const response = await POST(contactRequest(validBody));
+    expect(response.status).toBe(200);
+    expect((callTo('siteverify')?.[1]?.body as URLSearchParams).get('secret')).toBe('turnstile-secret');
+    const send = callTo('/email/sending/send');
+    expect(send?.[0]).toBe('https://api.cloudflare.com/client/v4/accounts/account-123/email/sending/send');
+    expect((send?.[1]?.headers as Record<string, string>).Authorization).toBe('Bearer email-token');
+    expect(JSON.parse(String(send?.[1]?.body)).to).toEqual(['dan@greenphase.dev']);
+  });
+
   it('lets environment variables override the sender and recipient', async () => {
     process.env.CONTACT_FROM_EMAIL = 'forms@greenphase.dev';
     process.env.CONTACT_TO_EMAIL = 'support@greenphase.dev';

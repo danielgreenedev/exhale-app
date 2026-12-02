@@ -25,15 +25,21 @@ function respond(status: number, body: Record<string, unknown>) {
   return Response.json(body, { status });
 }
 
+// Settings pasted into Vercel can carry stray spaces or line breaks, which would break
+// the token check, the API URL, or the Authorization header. Treat blank as unset.
+function setting(name: string): string | undefined {
+  return process.env[name]?.trim() || undefined;
+}
+
 function readEmailConfig(): EmailConfig | null {
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
-  const apiToken = process.env.CLOUDFLARE_EMAIL_API_TOKEN;
+  const accountId = setting('CLOUDFLARE_ACCOUNT_ID');
+  const apiToken = setting('CLOUDFLARE_EMAIL_API_TOKEN');
   if (!accountId || !apiToken) return null;
   return {
     accountId,
     apiToken,
-    from: process.env.CONTACT_FROM_EMAIL || DEFAULT_CONTACT_FROM,
-    to: process.env.CONTACT_TO_EMAIL || DEFAULT_CONTACT_TO,
+    from: setting('CONTACT_FROM_EMAIL') ?? DEFAULT_CONTACT_FROM,
+    to: setting('CONTACT_TO_EMAIL') ?? DEFAULT_CONTACT_TO,
   };
 }
 
@@ -145,7 +151,7 @@ export async function POST(request: Request) {
   const errors = validateContactMessage(message);
   if (hasContactErrors(errors)) return respond(400, { error: 'invalid_fields', fields: errors });
 
-  const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
+  const turnstileSecret = setting('TURNSTILE_SECRET_KEY');
   if (!turnstileSecret) {
     console.error('[contact] TURNSTILE_SECRET_KEY is not set');
     return respond(503, { error: 'not_configured' });
