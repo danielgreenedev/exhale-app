@@ -15,7 +15,7 @@ import {
 
 type SubscriptionStatus = 'free' | 'premium';
 
-const SUPPORT_EMAIL = 'djgreene@gmail.com';
+const CONTACT_FORM_PATH = '/privacy#contact';
 
 const premiumThemes = [
   {
@@ -304,12 +304,12 @@ export default function AccountPage() {
                 >
                   Review privacy policy
                 </Link>
-                <a
-                  href={`mailto:${SUPPORT_EMAIL}?subject=Exhale%20account%20data%20request`}
+                <Link
+                  href={CONTACT_FORM_PATH}
                   className="text-sm font-light text-still-white/[0.68] underline decoration-still-white/[0.24] underline-offset-4 transition-colors duration-300 hover:text-still-white/[0.88]"
                 >
                   Request cloud data deletion
-                </a>
+                </Link>
                 <p className="text-xs font-light leading-relaxed text-still-white/[0.52]">
                   Local practice history can also be cleared from this browser by clearing site data for exhale.guide.
                 </p>
@@ -318,12 +318,12 @@ export default function AccountPage() {
 
             <AccountSection title="Support">
               <div className="flex flex-col gap-3">
-                <a
-                  href={`mailto:${SUPPORT_EMAIL}?subject=Exhale%20support`}
+                <Link
+                  href={CONTACT_FORM_PATH}
                   className="text-sm font-light text-still-white/[0.68] underline decoration-still-white/[0.24] underline-offset-4 transition-colors duration-300 hover:text-still-white/[0.88]"
                 >
                   Contact support
-                </a>
+                </Link>
                 <button
                   type="button"
                   onClick={handleSignOut}

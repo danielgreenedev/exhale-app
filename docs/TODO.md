@@ -2,7 +2,17 @@
 
 Last updated: December 2, 2026 (session ending measurement and screen wake lock)
 
-## Completed Session Ending Measurement And Screen Wake Lock (2026-12-02, not yet deployed)
+## Contact Form On Policy Pages (pushed 2026-12-02, waiting on Vercel variables)
+
+- Why: the owner did not want the personal email on the site, or to send people to another site to make contact.
+- The Contact section of Privacy and Terms reads "Exhale is developed by Green Phase Software LLC" (linked to greenphase.dev) and holds a form: first name, last name (optional), email, and message (at least 4 characters). The Account page's "Request cloud data deletion" and "Contact support" now open `/privacy#contact`.
+- Spam protection: Cloudflare Turnstile (invisible unless a visitor looks suspicious, loaded only once the form is used) plus a honeypot field. `/api/contact` re-checks every field, verifies the Turnstile token with Cloudflare, and sends the message through Cloudflare Email Service from `greenphase.dev`, with Reply-To set to the visitor. Nothing is stored in Supabase.
+- Until `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is set in Vercel, the pages show a link to the contact form on greenphase.dev instead, so this can deploy before setup.
+- Verified 2026-12-02: lint, `tsc --noEmit`, Jest 171/171 (new validation and route tests), and `next build`. A browser run against a local production build with Turnstile's test keys passed 23 checks. These covered: no Turnstile load before the form is used, field errors and focus, the honeypot staying out of reach, a real siteverify pass, the failure and success notices, and a fresh token for the second send.
+- Messages go from `exhale@greenphase.dev` to `dan@greenphase.dev` by default. The Turnstile widget was created on 2026-12-02. Email Sending on `greenphase.dev` and the verified destination address were already in place from the greenphase.dev setup in November.
+- Still to do (owner): create the `Email Sending Write` API token, add the four Vercel variables (`docs/DEPLOYMENT.md`, "Contact Form"), redeploy, and send one real test message from production.
+
+## Completed Session Ending Measurement And Screen Wake Lock (pushed 2026-12-02)
 
 Done before Round 1 Part B, because the measured cohort cannot be re-run.
 
@@ -13,7 +23,7 @@ Done before Round 1 Part B, because the measured cohort cannot be re-run.
 - Explicit Exits are not explained by this: 50 of 55 happened with the page awake, a median of 37 seconds in. Those are deliberate quits, and Round 1 Part A is how to learn why.
 - Verified 2026-12-02 (`exhale-ship precommit`): `git diff --check`, lint, `tsc --noEmit`, Jest 153/153 (new hook and sender tests, including a Strict Mode remount test that fails if the leave event is not deferred), and `next build`. A Playwright run against the production build, with Supabase answered locally, passed 27 checks covering the wiring: lock requested in Beginning in and on resume, released on pause, Exit, and hide, and the right events and payloads for hide, Exit, Resume-then-back, and hiding during Beginning in. A second run without request interception, against a local stand-in for Supabase, confirmed that `session_hidden` arrives on back navigation and on tab close (6 of 6, Chromium 149).
 - `/privacy` now says usage counts are logged for every visitor under a random Exhale user id, whether or not they sign in, and lists the hide and leave events. It also says practice history and settings are stored under that id whether or not the visitor signs in. The old copy said "for synced users only" and "when you have sign-in turned on", which was already inaccurate before this change.
-- Still to do: deploy before the Round 1 Part B invitations. Then check on a real phone that the screen stays on through a 3-minute session, and that a `session_hidden` row appears after switching apps mid-session. Safari and the Meta in-app browsers are untested.
+- Still to do, before the Round 1 Part B invitations: check on a real phone that the screen stays on through a 3-minute session, and that a `session_hidden` row appears after switching apps mid-session. Safari and the Meta in-app browsers are untested.
 
 ## Completed Maintenance Release (2026-11-14)
 
@@ -506,7 +516,7 @@ Upkeep found in the 2026-11-14 review. Not scheduled, and none of it comes befor
 
 9a. Security headers: `next.config.ts` sets none. Add a conservative baseline (`Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy`, frame protection, `Permissions-Policy`). A Content-Security-Policy needs care: it must allow Supabase, Google and Apple OAuth returns, Vercel Analytics, and Web Audio. Check every route and the sign-in flows on a preview before production.
 
-9b. Support email alias: the privacy page, terms page, and Account page list the owner's personal email for support and deletion requests. Move to a dedicated address on the `exhale.guide` domain or under the LLC, then update all three pages.
+9b. Resolved in code 2026-12-02: the owner's personal email is gone from the app. Privacy and Terms have their own contact form, and the Account page's support and deletion links open it. See "Contact Form On Policy Pages" at the top. Older commits on GitHub still contain the email.
 
 9c. Automated browser smoke tests: there is no Playwright (or similar) suite in the repo, and device checks so far have been ad hoc. A small suite covering first run, a short session to completion, Session Setup, and the Practice and Account routes would catch regressions before pushes, and `exhale-ship` could run it in `prepush`.
 

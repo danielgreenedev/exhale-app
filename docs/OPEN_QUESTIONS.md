@@ -639,7 +639,7 @@ Current answer: Open.
 
 ### Is email-based deletion acceptable for now?
 
-Context: Privacy page currently says synced users can email to request cloud data deletion.
+Context: Since 2026-12-02, deletion requests go through the contact form on the privacy page, from the email address the person signed in with. The Account page's deletion link opens that form.
 
 Current answer: Open.
 

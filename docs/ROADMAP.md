@@ -143,7 +143,7 @@ Remaining:
   - **High Visual Contrast**: optional visual mode that makes phase colors and cues easier to tell apart for colorblind users, low-vision users, and first-time users who cannot distinguish phase changes quickly enough. Prefer stronger color separation plus non-color cue differences over a generic "colorblind mode" label.
   - **Voice Cues**: optional Audio setting that speaks only phase names (`Inhale`, `Hold`, `Exhale`) for blind users, screen-reader users, or testers who need non-visual guidance. Keep off by default and separate from background sound. Validate human-recorded or very neutral voice treatment before shipping; beta feedback now includes explicit concern that an obviously AI voice could hurt trust.
 - Auth/sync provider expansion is done (see the sign-in section above). Any future auth work must keep anonymous local use as the default and must update `/privacy` and `/terms` in the same change.
-- Support and privacy contact: policy pages and Account currently show the owner's personal email. Before wider distribution, move to a project address on the exhale.guide domain.
+- Support and privacy contact: since 2026-12-02, Privacy and Terms have their own contact form (Turnstile-protected, delivered by Cloudflare Email Service), and Account links to it. The owner's personal email is no longer in the app.
 - Ongoing polish in response to beta feedback.
 
 ## Stage 2, Distribution

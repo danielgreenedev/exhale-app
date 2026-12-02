@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { SURFACE_GLOWS } from '@/lib/colors';
 import { OrbMark } from '@/components/OrbMark';
+import { POLICY_LINK_CLASS, PolicyContact } from '@/components/PolicyContact';
 import { SITE_NAME, canonicalUrl } from '@/lib/seo';
 
 const title = 'Privacy Policy, Exhale';
@@ -147,9 +148,12 @@ export default function PrivacyPage() {
             To delete data on this device, clear your browser storage for exhale.guide.
           </p>
           <p className="mt-3">
-            To delete cloud data after sign-in, email djgreene@gmail.com from
-            the email you used for Exhale and request deletion. Your records
-            will be removed from the Exhale backend.
+            To delete cloud data after sign-in, send a request through the{' '}
+            <a href="#contact" className={POLICY_LINK_CLASS}>
+              contact form
+            </a>{' '}
+            below, using the email address you signed in with. Your records will be
+            removed from the Exhale backend.
           </p>
         </Section>
 
@@ -167,10 +171,8 @@ export default function PrivacyPage() {
           </p>
         </Section>
 
-        <Section title="Contact">
-          <p>
-            For privacy questions or to request deletion: djgreene@gmail.com.
-          </p>
+        <Section title="Contact" id="contact">
+          <PolicyContact topic="For privacy questions or to request deletion" />
         </Section>
 
         <Link
@@ -184,9 +186,9 @@ export default function PrivacyPage() {
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-2">
+    <section id={id} className="flex flex-col gap-2 scroll-mt-8">
       <h2 className="text-still-white/[0.58] text-xs tracking-[0.08em] uppercase font-light">
         {title}
       </h2>

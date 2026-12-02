@@ -76,6 +76,35 @@ Exhale offers email magic-link sign-in as an optional visible path, and keeps th
 - Rationale: keep authentication email reputation separate from the main `exhale.guide` website domain and any future general-contact or marketing email. This follows Supabase's recommendation to avoid mixing auth and marketing email domains.
 - Status: custom SMTP configured 2026-05-21. For normal sign-in smoke tests, use a magic link. Test code verification only when deliberately testing a legacy account.
 
+## Contact Form
+
+The Privacy and Terms pages share a contact form (`src/components/ContactForm.tsx`, posting to `src/app/api/contact/route.ts`). Messages are emailed and never stored in Supabase.
+
+- Spam protection: Cloudflare Turnstile in `interaction-only` mode, so most visitors never see a challenge, plus a hidden honeypot field. The Turnstile script loads only once someone focuses the form.
+- Delivery: the Cloudflare Email Service REST API, sending from `exhale@greenphase.dev` to `dan@greenphase.dev`, with Reply-To set to the visitor. On the Workers Free plan, Email Sending may only send to verified destination addresses. Those sends are free and do not count toward the sending quota. Every message goes to one owner address, so the free plan is enough.
+- The form does not use `auth.exhale.guide`, so contact mail never shares the sign-in email's sending reputation.
+
+Environment variables (Vercel, Production and Preview):
+
+| Variable | Value |
+|----------|-------|
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | `0x4AAAAAAGclv0p0bOsPR4zJ` (the "Exhale contact form" widget; site keys are public). Read at build time. Without it, the pages show a link to the contact form on greenphase.dev instead of the form, so a deploy before setup is safe. |
+| `TURNSTILE_SECRET_KEY` | That widget's secret key, from Cloudflare > Turnstile > Exhale contact form > Settings. |
+| `CLOUDFLARE_ACCOUNT_ID` | The ID of the Cloudflare account that holds the `greenphase.dev` zone (shown on the zone's Overview page). |
+| `CLOUDFLARE_EMAIL_API_TOKEN` | API token with only the `Email Sending Write` permission on that account. |
+| `CONTACT_FROM_EMAIL` | Optional. Defaults to `exhale@greenphase.dev`. Must be on an onboarded sending domain. |
+| `CONTACT_TO_EMAIL` | Optional. Defaults to `dan@greenphase.dev`. Must be a verified destination address. |
+
+Setup status:
+
+1. Done 2026-12-02: Turnstile widget "Exhale contact form" for hostname `exhale.guide`, Managed mode, created with the `cf` CLI.
+2. Already in place: `greenphase.dev` has been onboarded to Email Sending since 2026-11-26 (return path `cf-bounce.greenphase.dev`, DKIM selector `cf-bounce`). It is shared with the greenphase.dev site. Its Google MX records must stay as they are. Email Routing reports `misconfigured` (`mx.foreign`) because inbound mail goes to Google, which is expected and does not affect sending.
+3. Already in place: `dan@greenphase.dev` has been a verified destination address since 2026-11-27.
+4. Owner: My Profile > API Tokens > Create Token > Custom token with the `Email Sending Write` permission on that account only. Paste it straight into Vercel.
+5. Owner: add the four required variables in Vercel (Production and Preview), redeploy, and send a test message from `https://exhale.guide/privacy#contact`.
+
+Local testing: Turnstile's test keys always pass on localhost (site key `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA`). Leave the Cloudflare email variables unset locally, and the route stops with `not_configured` after a real spam check. A local `next build` + `next start` runs with `NODE_ENV=production`, so the localhost auth bypass is off and the app talks to the production Supabase project. Browser tests against a local production build must intercept Supabase requests.
+
 ## OAuth Provider Setup
 
 Google and Apple OAuth are visible Sign In providers for tracking history across devices. Exhale should still work anonymously without them.

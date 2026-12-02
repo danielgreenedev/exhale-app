@@ -36,7 +36,9 @@ The center orb is the primary timing object. Keep the outer guide ring and incom
 - `src/app/page.tsx` — home/menu screen
 - `src/app/game/page.tsx` — active session screen
 - `src/app/stats/page.tsx` — practice history screen
-- `src/app/privacy/page.tsx`, `src/app/terms/page.tsx` — quiet policy pages linked from the shared policy footer
+- `src/app/privacy/page.tsx`, `src/app/terms/page.tsx` — quiet policy pages linked from the shared policy footer; both end with the shared Contact section
+- `src/components/PolicyContact.tsx`, `src/components/ContactForm.tsx` — Contact section with the developer credit and the contact form (Turnstile + honeypot); falls back to a greenphase.dev link when no Turnstile site key is set
+- `src/app/api/contact/route.ts`, `src/lib/contact.ts` — contact form validation, Turnstile check, and delivery through Cloudflare Email Service to dan@greenphase.dev (nothing stored; setup in `docs/DEPLOYMENT.md`)
 - `src/components/BreathingOrb.tsx` — canvas orb, particles, progress rings; rhythm-aware
 - `src/components/GameHUD.tsx` — in-session HUD overlay; rhythm-aware
 - `src/components/SessionComplete.tsx` — end-of-session screen
@@ -109,7 +111,7 @@ Supabase is optional from the user's point of view and appears through Sign In f
 | `email_update_subscriptions` | Explicit opt-in consent for future Email Updates |
 | `quotes` | Rotating inspirational quotes for the session complete screen (read-only via RLS) |
 
-Local development on `localhost` / `127.0.0.1` uses local-only auth by default so blocked Supabase requests do not trigger the Next.js dev overlay during visual QA. To deliberately test local Supabase auth/sync, run `localStorage.setItem('exhale-enable-local-supabase', '1')` in the browser and reload.
+Local development (`next dev`) on `localhost` / `127.0.0.1` uses local-only auth by default so blocked Supabase requests do not trigger the Next.js dev overlay during visual QA. To deliberately test local Supabase auth/sync, run `localStorage.setItem('exhale-enable-local-supabase', '1')` in the browser and reload. The bypass checks `NODE_ENV === 'development'`, so a local production build (`next build` + `next start`) signs in anonymously against the production Supabase project and writes real rows. Browser tests against a local production build must intercept Supabase requests.
 
 ## Key UX Decisions
 

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { SURFACE_GLOWS } from '@/lib/colors';
 import { OrbMark } from '@/components/OrbMark';
+import { PolicyContact } from '@/components/PolicyContact';
 import { SITE_NAME, canonicalUrl } from '@/lib/seo';
 
 const title = 'Terms of Use, Exhale';
@@ -43,7 +44,7 @@ export default function TermsPage() {
               Terms
             </h1>
             <p className="text-still-white/[0.58] text-xs tracking-[0.05em] font-light">
-              Last updated June 29, 2026
+              Last updated December 2, 2026
             </p>
           </div>
         </header>
@@ -148,8 +149,8 @@ export default function TermsPage() {
           </p>
         </Section>
 
-        <Section title="Contact">
-          <p>Questions about these terms: djgreene@gmail.com.</p>
+        <Section title="Contact" id="contact">
+          <PolicyContact topic="For questions about these terms" />
         </Section>
 
         <Link
@@ -163,9 +164,9 @@ export default function TermsPage() {
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-2">
+    <section id={id} className="flex flex-col gap-2 scroll-mt-8">
       <h2 className="text-still-white/[0.58] text-xs tracking-[0.08em] uppercase font-light">
         {title}
       </h2>
