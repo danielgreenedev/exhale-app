@@ -1,9 +1,8 @@
 import { ContactForm } from '@/components/ContactForm';
+import { GREEN_PHASE_URL } from '@/components/DeveloperCredit';
 
 export const POLICY_LINK_CLASS =
   'underline decoration-still-white/[0.24] underline-offset-4 transition-colors duration-300 hover:text-still-white/[0.88]';
-
-const GREEN_PHASE_URL = 'https://greenphase.dev';
 
 // Contact section body for the privacy and terms pages. The form appears only when a
 // Turnstile site key is set at build time. Until then the section points to the

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { SURFACE_GLOWS } from '@/lib/colors';
+import { DeveloperCredit } from '@/components/DeveloperCredit';
 import { OrbMark } from '@/components/OrbMark';
 import { PolicyContact } from '@/components/PolicyContact';
 import { SITE_NAME, canonicalUrl } from '@/lib/seo';
@@ -159,6 +160,10 @@ export default function TermsPage() {
         >
           &larr; Back to Exhale
         </Link>
+
+        <footer>
+          <DeveloperCredit />
+        </footer>
       </article>
     </main>
   );

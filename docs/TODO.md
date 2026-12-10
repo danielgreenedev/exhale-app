@@ -1,6 +1,13 @@
 # Exhale To-Do List
 
-Last updated: December 2, 2026 (session ending measurement and screen wake lock)
+Last updated: December 10, 2026 (Green Phase credit at the bottom of policy, Practice, and Account pages)
+
+## Completed Green Phase Credit (committed 2026-12-10, not yet pushed)
+
+- Why: the owner asked for a link to Green Phase Software LLC (greenphase.dev) at the bottom of Privacy, Terms, and Account/Sign In.
+- `src/components/DeveloperCredit.tsx` renders "Developed by Green Phase Software LLC" in sentence case at Still White 58%, with the company name linked to `https://greenphase.dev`. It is the last element on Privacy and Terms (in an article `<footer>`, below "Back to Exhale"). Practice (`/stats`, where Sign In lives) and Account show it on its own line under the Privacy / Terms / Sign In buttons through `PolicyFooter showDeveloperCredit`. Home and session complete leave it off, so nothing competes with breathing.
+- Privacy and Terms now name Green Phase twice: in the Contact section and in the bottom credit. Left as is; the Contact line explains who a message goes to.
+- Verified 2026-12-10 (`exhale-ship precommit`): `git diff --check`, lint, `tsc --noEmit`, Jest 173/173, and `next build`. Playwright screenshots of all four pages at 390px and 1280px on the dev server, plus Privacy and Account at 390px on a local production build with Supabase requests blocked, confirmed placement, sentence case, and no credit on the home screen. The offline Impeccable audit reported only the known Inter typography findings.
 
 ## Completed Contact Form On Policy Pages (live 2026-12-02)
 

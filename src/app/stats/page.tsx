@@ -810,7 +810,7 @@ export default function StatsPage() {
           ← Back
         </Link>
 
-        <PolicyFooter />
+        <PolicyFooter showDeveloperCredit />
       </div>
     </main>
   );

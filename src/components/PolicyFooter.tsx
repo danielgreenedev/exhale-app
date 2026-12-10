@@ -1,12 +1,15 @@
 'use client';
 
 import Link from 'next/link';
+import { DeveloperCredit } from '@/components/DeveloperCredit';
 import { useAuth } from '@/lib/auth';
 
 const linkClass =
   'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg border border-still-white/[0.12] bg-still-white/[0.025] px-3 text-still-white/[0.62] hover:border-still-white/[0.24] hover:bg-still-white/[0.055] hover:text-still-white/[0.80] active:border-still-white/[0.30] active:bg-still-white/[0.08] active:text-still-white/[0.88] transition-[background-color,border-color,color] duration-200 ease-out';
 
-export function PolicyFooter() {
+// showDeveloperCredit adds the Green Phase credit on its own line. Practice and Account
+// use it; home and session complete leave it off.
+export function PolicyFooter({ showDeveloperCredit = false }: { showDeveloperCredit?: boolean }) {
   const { ready, isAnonymous } = useAuth();
 
   const signedIn = ready && !isAnonymous;
@@ -33,6 +36,7 @@ export function PolicyFooter() {
       >
         {syncLabel}
       </Link>
+      {showDeveloperCredit && <DeveloperCredit className="mt-3 basis-full text-center" />}
     </footer>
   );
 }

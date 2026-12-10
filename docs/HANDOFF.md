@@ -1,6 +1,6 @@
 # Agent Handoff
 
-Last updated: 2026-12-02 (session ending measurement, screen wake lock, and contact form pushed, ahead of Round 1)
+Last updated: 2026-12-10 (Green Phase credit committed; session ending measurement, screen wake lock, and contact form pushed on 2026-12-02, ahead of Round 1)
 
 This is the handoff for any agent working on Exhale: Claude Code, Codex, or another model. It is overwritten on each handoff. The durable record is the commit history plus `docs/ROADMAP.md`, `docs/TODO.md`, `docs/OPEN_QUESTIONS.md`, and `docs/USER_FEEDBACK.md`.
 
@@ -14,6 +14,7 @@ This is the handoff for any agent working on Exhale: Claude Code, Codex, or anot
 
 - **Stage:** still Stage 0 (Validate). The gate review on 2026-11-14 found the tester-count and return-use criteria met on paper, but not the audience mix. It also found that most sessions are not finished and new-user growth has stalled. The owner decided to extend Stage 0 rather than start Stage 1 build work.
 - **Contact form (live 2026-12-02):** Privacy and Terms have a Turnstile-protected contact form delivered by Cloudflare Email Service, and the owner's personal email is gone from the app. Messages go to dan@greenphase.dev. The owner confirmed a production test message arrived, with Reply-To set to the sender. Setup is in `docs/DEPLOYMENT.md` ("Contact Form"), and history is at the top of `docs/TODO.md`.
+- **Green Phase credit (committed 2026-12-10, not yet pushed):** "Developed by Green Phase Software LLC", linked to greenphase.dev, now sits at the bottom of Privacy, Terms, Practice, and Account. Details are at the top of `docs/TODO.md`.
 - **Measurement change (pushed 2026-12-02):** the session screen keeps the phone awake with a Screen Wake Lock, logs sessions that end by hiding or leaving the page (`session_hidden`, `session_left`), and tags session events with a `session_id`. Details are at the top of `docs/TODO.md`. Before that, the last feature was the `/account` page (2026-07-11), and a maintenance release (Next.js 16.4.6, Node 24) shipped on 2026-11-14.
 - **Round 1:** not started as of 2026-12-01. `app_events` shows no activity outside the owner's account since 2026-11-15, and no `cohort_start` is recorded.
 - **Branch:** `master`. Docs commits may sit ahead of `origin/master` until the owner pushes. Pushing `master` deploys production through Vercel, so pushes always need the owner's approval.
@@ -63,7 +64,7 @@ Unscheduled upkeep, recorded in `docs/TODO.md` items 9a–9c and in the `docs/RO
 - **Skills** live in `.agents/skills/` and are shared by Codex and Claude Code: `exhale-ship`, `exhale-sync-audit`, `exhale-device-qa`, `exhale-accessibility-lab`, `exhale-beta-triage`, `exhale-metrics-review`, and the vendored `impeccable`. Claude Code reads them through per-machine links created by `npm run skills:link`. History and rationale: `docs/AGENT_FACTORY_ROADMAP.md`.
 - **Supabase:** `.mcp.json` defines a read-only, project-scoped Supabase MCP server for Claude Code. Use it for analytics such as `supabase/queries/stage0-gate-review.sql`. Codex has no equivalent configured, so use the query's clipboard fallback there. Never write production data. Substitute the owner's email for `OWNER_EMAIL` at run time only.
 - **Vercel:** the Vercel plugin's MCP server (user-level, not in the repo) reads Web Analytics and deployment status for project `exhale-app`, team slug `green-phase-software-llc`. Command-line requests to `exhale.guide` usually get a Vercel Firewall 429 challenge, so check deploys through the MCP server or the dashboard.
-- **Validation standard for app changes:** `git diff --check`, `npm.cmd run lint`, `npx tsc --noEmit`, `npm.cmd test -- --runInBand`, and `npm.cmd run build`. If `next build` rewrites `next-env.d.ts`, restore it with `git checkout -- next-env.d.ts`.
+- **Validation standard for app changes:** `git diff --check`, `npm.cmd run lint`, `npx tsc --noEmit`, `npm.cmd test -- --runInBand`, and `npm.cmd run build`. If `next build` rewrites `next-env.d.ts`, restore it with `git checkout -- next-env.d.ts`. `next dev` (Next.js 16.4) also appends a `nextjs-agent-rules` block to `AGENTS.md` every run; restore it with `git checkout -- AGENTS.md` until the owner decides whether to commit it.
 
 ## Durable Invariants
 

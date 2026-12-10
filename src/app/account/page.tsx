@@ -344,7 +344,7 @@ export default function AccountPage() {
           &larr; Back To Practice
         </Link>
 
-        <PolicyFooter />
+        <PolicyFooter showDeveloperCredit />
       </div>
     </main>
   );

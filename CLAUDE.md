@@ -38,6 +38,7 @@ The center orb is the primary timing object. Keep the outer guide ring and incom
 - `src/app/stats/page.tsx` — practice history screen
 - `src/app/privacy/page.tsx`, `src/app/terms/page.tsx` — quiet policy pages linked from the shared policy footer; both end with the shared Contact section
 - `src/components/PolicyContact.tsx`, `src/components/ContactForm.tsx` — Contact section with the developer credit and the contact form (Turnstile + honeypot); falls back to a greenphase.dev link when no Turnstile site key is set
+- `src/components/DeveloperCredit.tsx` — quiet "Developed by Green Phase Software LLC" line linking to greenphase.dev, at the bottom of Privacy, Terms, Practice, and Account (through `PolicyFooter showDeveloperCredit`). Kept off the home and session screens
 - `src/app/api/contact/route.ts`, `src/lib/contact.ts` — contact form validation, Turnstile check, and delivery through Cloudflare Email Service to dan@greenphase.dev (nothing stored; setup in `docs/DEPLOYMENT.md`)
 - `src/components/BreathingOrb.tsx` — canvas orb, particles, progress rings; rhythm-aware
 - `src/components/GameHUD.tsx` — in-session HUD overlay; rhythm-aware
